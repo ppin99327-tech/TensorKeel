@@ -1,0 +1,62 @@
+{
+  "reviewed-vllm": {
+    "schema": "gf-serving-service-v1",
+    "name": "model-service",
+    "namespace": "serving",
+    "context": "lab-kind",
+    "profile": "chat-model",
+    "engine": "vllm",
+    "replicas": 2,
+    "min_available": 1,
+    "image": "registry.example/engine@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "image_review_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "artifact": {
+      "id": "f56c09438cbc8306c1ac206dcc4959007594946b676da85979954784125e4ee1",
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "review_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "claim": "model-ro",
+      "tokenizer_subpath": ".",
+      "kv_bytes_per_token": 1024,
+      "max_context": 4096
+    },
+    "pool": {
+      "name": "dedicated",
+      "review_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "router": {
+      "namespace": "router",
+      "pod_label_key": "app",
+      "pod_label_value": "gf-hub"
+    },
+    "slots": [
+      {
+        "replica": "r000",
+        "node": "node000",
+        "tls_secret": "tls-0",
+        "api_token_secret": "token-0",
+        "api_token_key": "token"
+      },
+      {
+        "replica": "r001",
+        "node": "node000",
+        "tls_secret": "tls-1",
+        "api_token_secret": "token-1",
+        "api_token_key": "token"
+      },
+      {
+        "replica": "r002",
+        "node": "node001",
+        "tls_secret": "tls-2",
+        "api_token_secret": "token-2",
+        "api_token_key": "token"
+      },
+      {
+        "replica": "r003",
+        "node": "node001",
+        "tls_secret": "tls-3",
+        "api_token_secret": "token-3",
+        "api_token_key": "token"
+      }
+    ]
+  }
+}

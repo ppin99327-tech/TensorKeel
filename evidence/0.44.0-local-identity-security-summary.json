@@ -1,0 +1,52 @@
+{
+  "scope": "actual local HTTP gateway and loopback fixture engines, synthetic identities; no production resources or GPU",
+  "baseline_sha256": "290de7197ee41a8b65935124417ba94ad2c0aa5c5fdb7aeee1aa60ecf3de85b6",
+  "changed_files": {
+    "enterprise_identity.py": "2f48e4079133bf55b7022d8645a45de4e16d95fc8614716cf3ed0af050b8c158",
+    "gateway.py": "5f426341926f96cdc1e0efde9a986bd6d64b109ae6091093ab497116fc6c6359",
+    "ci_identity_lab.py": "81d3087e3d094feb1f429ab5784012446ccb9f1857e09f692adfa2e42f97d8a1",
+    "tests/test_identity_security_boundaries.py": "f180b787d1938ebaa2dd5fe8dc2e2c789108a3f569c5ab0c509b3af3bcaf8a81",
+    "deploy/monitoring/gpu-fabric.rules.yml": "483f559b149594458845e7a4e6ec5e2c3f3e41052d963a6c042bef32cdd50bf1",
+    "deploy/monitoring/rules.test.yml": "5101accf8c75814e2c78af650e2f3e6e13ed641385f286ec8ac3eb9dd569928d",
+    "docs/enterprise-identity.md": "406e285fb546967ff5420a5018af6fb52975e9ed7d4e69d1809792763cabdc46"
+  },
+  "patch_sha256": "0b356f618e1975700b2212349a7df87f8fd033b426cd7e3ad3d7d4b2991505ef",
+  "tests": {
+    "adversarial_gateway_http": {
+      "passed": 5,
+      "log": "boundaries-final.log"
+    },
+    "existing_identity": {
+      "passed": 4,
+      "log": "identity-unit-final.log"
+    },
+    "existing_serving": {
+      "passed": 5,
+      "skipped_real_pg": 2,
+      "log": "serving-integration-final.log"
+    },
+    "promtool": {
+      "version": "3.17.0",
+      "rules_checked": 31,
+      "rule_tests": "PASS",
+      "scope": "real rule evaluator, synthetic time series fire/recover",
+      "log": "monitoring-acceptance.log"
+    }
+  },
+  "external_idp": {
+    "provider_version": "26.8.4",
+    "archive_verified_sha256": "2668ac3b86df262d3ee1356ab90610606d2648ef7f0cce7b718d62be52e9f9cd",
+    "first_run": "startup timeout",
+    "second_run": "actual PKCE code exchange, code replay denial, incorrect verifier denial reached; positive token mapping aborted after prior replay invalidated token; full run not passed",
+    "third_run": "PASS",
+    "checks_passed": 28,
+    "report": "identity-acceptance-final.json",
+    "authorization_code_pkce_http_login_verified": true,
+    "browser_sso_verified": false
+  },
+  "limits": [
+    "Customer IdP, interactive browser/MFA, production SSO HA and alert notification delivery not verified",
+    "Unknown unstructured historical local credential cannot be distinguished from arbitrary OAuth opaque token",
+    "No GPU, external account, external service upload or paid resources"
+  ]
+}

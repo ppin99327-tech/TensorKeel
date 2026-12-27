@@ -1,0 +1,139 @@
+rule_files:
+  - gpu-fabric.rules.yml
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'up{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '1x12'
+      - series: 'up{job="gpu-fabric",instance="b",cluster="lab"}'
+        values: '1x12'
+      - series: 'gpu_fabric_configured_workers{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '2x12'
+      - series: 'gpu_fabric_configured_workers{job="gpu-fabric",instance="b",cluster="lab"}'
+        values: '2x12'
+      - series: 'gpu_fabric_queued_jobs{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '1x12'
+      - series: 'gpu_fabric_queued_jobs{job="gpu-fabric",instance="b",cluster="lab"}'
+        values: '1x12'
+      - series: 'gpu_fabric_critical_faults{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '1x12'
+      - series: 'gpu_fabric_critical_faults{job="gpu-fabric",instance="b",cluster="lab"}'
+        values: '1x12'
+      - series: 'gpu_fabric_available_workers{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '0x12'
+      - series: 'gpu_fabric_oldest_queued_seconds{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '31x12'
+    promql_expr_test:
+      - expr: gpu_fabric:cluster_configured_workers
+        eval_time: 1m
+        exp_samples:
+          - labels: 'gpu_fabric:cluster_configured_workers{cluster="lab"}'
+            value: 2
+      - expr: gpu_fabric:cluster_queued_jobs
+        eval_time: 1m
+        exp_samples:
+          - labels: 'gpu_fabric:cluster_queued_jobs{cluster="lab"}'
+            value: 1
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: GpuFabricCriticalFault
+        exp_alerts:
+          - exp_labels: {cluster: lab, severity: critical}
+            exp_annotations:
+              summary: 'Open critical incident; inspect fault list and fence affected hardware.'
+      - eval_time: 1m
+        alertname: GpuFabricQueueStall
+        exp_alerts:
+          - exp_labels: {cluster: lab, severity: warning}
+            exp_annotations:
+              summary: 'Queued work is waiting without a dispatchable slot; inspect capacity and SLA.'
+      - eval_time: 1m
+        alertname: GpuFabricClusterUnobserved
+        exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'up{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '0x12'
+      - series: 'up{job="gpu-fabric",instance="b",cluster="lab"}'
+        values: '0x12'
+      - series: 'gpu_fabric_queued_jobs{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '88x12'
+    promql_expr_test:
+      - expr: gpu_fabric:cluster_queued_jobs
+        eval_time: 1m
+        exp_samples: []
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: GpuFabricClusterUnobserved
+        exp_alerts:
+          - exp_labels: {cluster: lab, severity: critical}
+            exp_annotations:
+              summary: 'All configured Hub scrapes failed; do not treat missing capacity as zero.'
+      - eval_time: 2m
+        alertname: GpuFabricQueueStall
+        exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'up{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '1x24'
+      - series: 'up{job="gpu-fabric",instance="b",cluster="lab"}'
+        values: '0x24'
+      - series: 'gpu_fabric_queued_jobs{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '1x24'
+      - series: 'gpu_fabric_queued_jobs{job="gpu-fabric",instance="b",cluster="lab"}'
+        values: '99x24'
+      - series: 'gpu_fabric_pg_ambiguous_commits_total{job="gpu-fabric",instance="a",cluster="lab"}'
+        values: '0x3 1x20'
+      - series: 'gpu_fabric_pg_ambiguous_commits_total{job="gpu-fabric",instance="b",cluster="lab"}'
+        values: '4x3 0x20'
+    promql_expr_test:
+      - expr: gpu_fabric:cluster_queued_jobs
+        eval_time: 2m
+        exp_samples:
+          - labels: 'gpu_fabric:cluster_queued_jobs{cluster="lab"}'
+            value: 1
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: GpuFabricPgAmbiguousCommit
+        exp_alerts:
+          - exp_labels: {cluster: lab, severity: critical}
+            exp_annotations:
+              summary: 'Ambiguous database commit observed; reconcile request idempotency.'
+      - eval_time: 2m
+        alertname: GpuFabricMetricsIncomplete
+        exp_alerts:
+          - exp_labels: {cluster: lab, severity: warning, job: gpu-fabric, instance: a}
+            exp_annotations:
+              summary: 'Hub scrape succeeds but lacks the 0.32 metric contract; verify rollout and endpoint version.'
+  # Identity security-event closure: actual gateway emits these aggregate
+  # outcomes; synthetic counter series test Prometheus trigger and recovery.
+  - interval: 15s
+    input_series:
+      - series: 'gpu_fabric_identity_decisions_total{job="gpu-fabric",instance="a",cluster="identity-lab",outcome="credential_conflict"}'
+        values: '0+5x8 40x30'
+      - series: 'gpu_fabric_identity_decisions_total{job="gpu-fabric",instance="a",cluster="identity-lab",outcome="expired_admission"}'
+        values: '0+2x8 16x30'
+      - series: 'gpu_fabric_identity_decisions_total{job="gpu-fabric",instance="b",cluster="identity-lab",outcome="unavailable"}'
+        values: '0+2x8 16x30'
+      - series: 'gpu_fabric_identity_decisions_total{job="gpu-fabric",instance="b",cluster="identity-lab",outcome="accepted"}'
+        values: '0+100x39'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: GpuFabricIdentityDeniedSpike
+        exp_alerts:
+          - exp_labels: {cluster: identity-lab, severity: warning}
+            exp_annotations:
+              summary: 'External identity denials are elevated; review protected identity audit logs and IdP policy.'
+      - eval_time: 3m
+        alertname: GpuFabricIdentityProviderUnavailable
+        exp_alerts:
+          - exp_labels: {cluster: identity-lab, severity: warning}
+            exp_annotations:
+              summary: 'External identity requests failing or saturated; inspect IdP health and protected egress.'
+      - eval_time: 8m
+        alertname: GpuFabricIdentityDeniedSpike
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: GpuFabricIdentityProviderUnavailable
+        exp_alerts: []

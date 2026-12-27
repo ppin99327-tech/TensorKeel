@@ -1,0 +1,73 @@
+{
+  "additional_exact_dependency_advisory": {
+    "affected": "<5.25.0",
+    "cve": "CVE-2026-145808",
+    "dependency": "transformers==5.19.0",
+    "exact_pin_excludes_fix": true,
+    "first_fix": "5.25.0",
+    "ghsa": "GHSA-p9cj-vqc4-6qf6",
+    "severity": "high"
+  },
+  "advisory": {
+    "affected": "<=12.3.0",
+    "cve": "CVE-2026-112403",
+    "first_fix": "13.0.0",
+    "ghsa": "GHSA-8g5g-8vmr-9782",
+    "severity": "critical"
+  },
+  "commercial_approval": false,
+  "engineering_scan_passed": false,
+  "full_image_scanned": false,
+  "gpu_execution_verified": false,
+  "image_built": false,
+  "latest_stable_pillow_below_13": "12.3.0",
+  "manifest": "sha256:a16ff533a5371d52e283766f4aac59e6b63c745fb61faec87f8ea0a0c3821c90",
+  "metadata_rewritten": false,
+  "metadata_sha256": "61a07b371f0d8ff0781a8dd4eb92dbdf2d1d4f07020ce001e2ca60b7a31e5a0b",
+  "next_step": "independent upstream/fork version review and exact wheel/image requalification; do not force-override Pillow or Transformers constraints",
+  "observed_direct_requirements": [
+    "cuda-toolkit[nvcc]",
+    "pillow<13",
+    "torch==2.15.0",
+    "torchaudio==2.11.1",
+    "torchvision==0.29.2",
+    "transformers==5.19.0"
+  ],
+  "pillow_13_reported_open_advisories": [
+    "GHSA-rr9w-vmjp-9cg9"
+  ],
+  "pillow_requirement": "pillow<13",
+  "published_stable_candidate_satisfies_both": false,
+  "raw_metadata_sha256": {
+    "ghsa-8g5g-8vmr-9782.json": "d9b2bb125aa531b90aabe003e0a6bb7c14e07f1a4423651fe270184c61adab57",
+    "ghsa-p9cj-vqc4-6qf6.json": "0b8287b211d56f6c7885514f78213f54d2e48f8de48699ddb7c9361e5bb4b983",
+    "pillow-12.3.0.json": "4201c3b788d13cf6fcc940c7808f7a72defb632c501f366d0b4f78b69278792e",
+    "pillow-13.0.0.json": "e6483bc523d9733e48f8f93fac998afa1db6feab6c3ed63d04bf595d11fed7fe",
+    "pillow-index.json": "e02f23afb930fd0986e3b6c56f59bf9d4a7727779fd3bf3d7d3f0533a6be60b7",
+    "sglang-index.json": "057f313a627ccf11a5747d6cb45d0a7a9d25d056600b386bffbb9dbcbedaa4cf",
+    "sglang-pypi.json": "74407c7073d5688764707b34fb557f0e9f6f3a150cbb17273b646b410e2fe39b",
+    "transformers-5.19.0.json": "7f86919da6b5dbb0041f639c4aab4e26366816a3cedee718944ea4f30b61cc69",
+    "transformers-5.25.0.json": "71a2819afe55d8d58d2d1908ff480dc445fc724c429780b35dcab7a816a09060"
+  },
+  "requires_python": ">=3.11",
+  "runtime_validated": false,
+  "scope": "OFFLINE_PUBLIC_PACKAGE_DEPENDENCY_SECURITY_REVIEW_ONLY",
+  "sglang_latest_observed_stable": "1.0.1",
+  "source_urls": {
+    "ghsa-8g5g-8vmr-9782.json": "https://api.github.com/advisories/GHSA-8g5g-8vmr-9782",
+    "ghsa-p9cj-vqc4-6qf6.json": "https://api.github.com/advisories/GHSA-p9cj-vqc4-6qf6",
+    "pillow-12.3.0.json": "https://pypi.org/pypi/pillow/12.3.0/json",
+    "pillow-13.0.0.json": "https://pypi.org/pypi/pillow/13.0.0/json",
+    "pillow-index.json": "https://pypi.org/simple/pillow/",
+    "sglang-index.json": "https://pypi.org/simple/sglang/",
+    "sglang-pypi.json": "https://pypi.org/pypi/sglang/1.0.1/json",
+    "transformers-5.19.0.json": "https://pypi.org/pypi/transformers/5.19.0/json",
+    "transformers-5.25.0.json": "https://pypi.org/pypi/transformers/5.25.0/json"
+  },
+  "status": "BLOCKED_NO_OFFICIAL_COMPATIBLE_PATCHED_PILLOW_RELEASE",
+  "transformers_5_25_reported_open_advisories": [],
+  "upstream_config": "sha256:98177bef0bcf2b9623abdb87115fb5ece1fad8ffd4f3047aacfe4890b7ab1a09",
+  "wheel_bytes": 48185563,
+  "wheel_installed": false,
+  "wheel_sha256": "5afc54852b2842395dbac8ab3ac5fb8f87442a1ce0d2dac2accb1009c8d6ab15"
+}

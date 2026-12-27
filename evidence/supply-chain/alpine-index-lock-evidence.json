@@ -1,0 +1,63 @@
+{
+  "source": "https://dl-cdn.alpinelinux.org/alpine/v3.25/main/x86_64/APKINDEX.tar.gz",
+  "index_archive_sha256": "08967caab1901336c6c3378bb9130cb275f2bcebe99ba616685adef7dfd469da",
+  "note": "observed public index; image build separately checks repository signatures by default, no --allow-untrusted",
+  "packages": {
+    "busybox": {
+      "version": "1.38.0-r13",
+      "index_checksum_field": "Q1WsTQpK2oadSZMeBMM/nYCq+iZBo=",
+      "declared_license": "GPL-2.0-only",
+      "origin": "busybox",
+      "dependencies": "so:libc.musl-x86_64.so.1"
+    },
+    "busybox-binsh": {
+      "version": "1.38.0-r13",
+      "index_checksum_field": "Q1OScDrVcOQVjRnzLwt2I8y4Qpius=",
+      "declared_license": "GPL-2.0-only",
+      "origin": "busybox",
+      "dependencies": "busybox=1.38.0-r13"
+    },
+    "krb5-libs": {
+      "version": "1.22.5-r0",
+      "index_checksum_field": "Q1qRAiF6isYFw/6cgJURbZJLENb/I=",
+      "declared_license": "MIT",
+      "origin": "krb5",
+      "dependencies": "krb5-conf so:libc.musl-x86_64.so.1 so:libcom_err.so.2 so:libcrypto.so.3 so:libkeyutils.so.1 so:libssl.so.3 so:libverto.so.1"
+    },
+    "libcrypto3": {
+      "version": "3.5.10-r0",
+      "index_checksum_field": "Q1Rl8HLZ7bLqezeWb6m5/VnkRL9yg=",
+      "declared_license": "Apache-2.0",
+      "origin": "openssl",
+      "dependencies": "so:libc.musl-x86_64.so.1"
+    },
+    "libssl3": {
+      "version": "3.5.10-r0",
+      "index_checksum_field": "Q1wi6e9Q2jwjyj9+MqJa30O2rHtO8=",
+      "declared_license": "Apache-2.0",
+      "origin": "openssl",
+      "dependencies": "libcrypto3=3.5.10-r0 so:libc.musl-x86_64.so.1 so:libcrypto.so.3"
+    },
+    "openssl": {
+      "version": "3.5.10-r0",
+      "index_checksum_field": "Q1tyMMXMf4zN9U1YzEeILv1sTC98M=",
+      "declared_license": "Apache-2.0",
+      "origin": "openssl",
+      "dependencies": "libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 so:libc.musl-x86_64.so.1 so:libcrypto.so.3 so:libssl.so.3"
+    },
+    "sqlite-libs": {
+      "version": "3.54.1-r1",
+      "index_checksum_field": "Q15LPCagr7Jg8ZFyTwQ2ytnlWh4Yo=",
+      "declared_license": "blessing",
+      "origin": "sqlite",
+      "dependencies": "so:libc.musl-x86_64.so.1"
+    },
+    "ssl_client": {
+      "version": "1.38.0-r13",
+      "index_checksum_field": "Q1H6mJxzzOUEOThe3t5S4hJaPqwhM=",
+      "declared_license": "GPL-2.0-only",
+      "origin": "busybox",
+      "dependencies": "so:libc.musl-x86_64.so.1 so:libcrypto.so.3 so:libssl.so.3"
+    }
+  }
+}

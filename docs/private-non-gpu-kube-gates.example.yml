@@ -1,0 +1,71 @@
+name: Private disposable Kubernetes gates (no GPU)
+on:
+  workflow_dispatch:
+    inputs:
+      gate:
+        description: Select one gate; all is sequential and uses more runner minutes
+        required: true
+        type: choice
+        options: [pod, network, cnpg, all]
+        default: pod
+permissions:
+  contents: read
+concurrency:
+  group: private-non-gpu-kube-gates
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Prepare pinned Kubernetes client
+        run: |
+          set -euo pipefail
+          docker info --format 'Docker server={{.ServerVersion}}'
+          kind version
+          helm version --short
+          mkdir -p "$RUNNER_TEMP/gf-bin"
+          curl -fsSL --retry 2 --max-time 60 -o "$RUNNER_TEMP/gf-bin/kubectl" https://dl.k8s.io/release/v1.34.3/bin/linux/amd64/kubectl
+          curl -fsSL --retry 2 --max-time 60 -o "$RUNNER_TEMP/gf-bin/kubectl.sha256" https://dl.k8s.io/release/v1.34.3/bin/linux/amd64/kubectl.sha256
+          (cd "$RUNNER_TEMP/gf-bin"; echo "$(cat kubectl.sha256)  kubectl" | sha256sum -c -)
+          chmod +x "$RUNNER_TEMP/gf-bin/kubectl"
+          echo "$RUNNER_TEMP/gf-bin" >> "$GITHUB_PATH"
+      - name: Actual Pod, Helm and delayed startup
+        if: inputs.gate == 'pod' || inputs.gate == 'all'
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          docker build -f Dockerfile.pool --build-arg BASE_IMAGE=python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 -t gpu-fabric:ci .
+          trap 'kind delete cluster --name gf-ci; docker image rm gpu-fabric:ci || true' EXIT
+          kind create cluster --name gf-ci --image kindest/node:v1.34.3@sha256:08497ee19eace7b4b5348db5c6a1591d7752b164530a36f855cb0f2bdcbadd48 --wait 120s
+          kind load docker-image gpu-fabric:ci --name gf-ci
+          bash ci_k8s_smoke.sh
+      - name: Actual cross-node Calico CNI and TLS
+        if: inputs.gate == 'network' || inputs.gate == 'all'
+        timeout-minutes: 13
+        run: bash ci_network_policy.sh
+      - name: Actual three-node CNPG automatic failover
+        if: inputs.gate == 'cnpg' || inputs.gate == 'all'
+        timeout-minutes: 18
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 -f Dockerfile.pg-only --build-arg BASE_IMAGE=python:3.12-alpine@sha256:8c37df459620ab644e3142a181e01740087b8ad1b0fe52b82529949098fb8e10 -t gpu-fabric:ha-ci .
+          kind create cluster --name gf-ha-ci --config ci_kind_ha.yaml --image kindest/node:v1.34.3@sha256:08497ee19eace7b4b5348db5c6a1591d7752b164530a36f855cb0f2bdcbadd48 --wait 180s
+          kind load docker-image gpu-fabric:ha-ci --name gf-ha-ci
+          bash ci_cnpg_ha.sh
+      - name: Capture non-secret status, bounded cleanup
+        if: always()
+        run: |
+          set +e
+          for n in gf-ci gf-net-ci gf-ha-ci; do
+            if kind get clusters | grep -Fxq "$n"; then
+              kubectl --context "kind-$n" --request-timeout=10s get nodes -o wide
+              kubectl --context "kind-$n" --request-timeout=10s get pods -A -o wide
+              timeout 60s kind delete cluster --name "$n"
+            fi
+          done
+          docker image rm gpu-fabric:ci gpu-fabric:net-ci gpu-fabric:ha-ci >/dev/null 2>&1
+          exit 0

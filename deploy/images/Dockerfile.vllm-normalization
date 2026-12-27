@@ -1,0 +1,15 @@
+# Restricted diagnostic image. No model, GPU, downloads, apt upgrade or runtime approval.
+FROM vllm/vllm-openai@sha256:c2e25b009b8319d13555ef770547208444d6d5d8ab6eed6ef407871863a32ec1
+ARG CONTEXT_SHA256
+LABEL gpu-fabric.context-sha256="${CONTEXT_SHA256}" gpu-fabric.evaluation-only="true" gpu-fabric.dependency-gate="blocked"
+USER 0
+WORKDIR /tmp
+COPY vllm_apt_guard.py /tmp/vllm_apt_guard.py
+RUN --network=none set -eu; test "${#CONTEXT_SHA256}" -eq 64; mkdir /vllm-normalization-evidence; python3 /tmp/vllm_apt_guard.py /vllm-normalization-evidence/report.json; chmod 0444 /vllm-normalization-evidence/report.json; rm /tmp/vllm_apt_guard.py
+ENV NVIDIA_VISIBLE_DEVICES=void CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PIP_NO_INDEX=1 HOME=/tmp
+HEALTHCHECK NONE
+USER 1000:1000
+# No normal execution route in this diagnostic image; explicit override for CPU
+# audit reading only. Production launch requires independently reviewed image.
+ENTRYPOINT ["/bin/false"]
+CMD []

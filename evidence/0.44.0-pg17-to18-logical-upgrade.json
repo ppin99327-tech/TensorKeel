@@ -1,0 +1,19 @@
+{
+  "scope": "real independent loopback PG17 and PG18 clusters on one host, signed data-only schema-v1 ledger, real separate POSIX result storage and CPU receipts; no physical DR/real GPU/unknown schema migration",
+  "checks": [
+    "real_source_backup_authenticated",
+    "implicit_cross_major_denied",
+    "failed_restore_guard_and_permanent_abort",
+    "prepromotion_abort_source_receipts_preserved",
+    "real_pg18_target_guarded_before_cutover",
+    "source_db_connections_actually_fenced",
+    "real_pg17_to_18_promoted",
+    "old_sessions_rejected_and_two_object_results_idempotent",
+    "new_pg18_job_acknowledged",
+    "postpromotion_blind_rollback_refused"
+  ],
+  "passed": true,
+  "source_major": 17,
+  "target_major": 18,
+  "elapsed_s": 23.441
+}

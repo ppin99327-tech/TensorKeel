@@ -1,0 +1,41 @@
+{
+  "apt_owned_duplicates": {
+    "cryptography": {
+      "distro": "41.0.7",
+      "local": "50.0.1",
+      "metadata_locations": 3
+    },
+    "pyjwt": {
+      "distro": "2.7.0",
+      "local": "2.15.1",
+      "metadata_locations": 2
+    }
+  },
+  "base_config": "380b6a69931187a6cd7f35f5b522ea5bd11e5e2076aa68219f9f199ad7698fe9",
+  "base_manifest": "c2e25b009b8319d13555ef770547208444d6d5d8ab6eed6ef407871863a32ec1",
+  "commercial_approval": false,
+  "conflicts": [
+    "nixl 1.5.2 requires nixl-cu12, absent",
+    "lmcache 0.5.8 requires opentelemetry-api<=1.40.0 but installed 1.45.2",
+    "lmcache 0.5.8 requires opentelemetry-exporter-prometheus<=0.61b0 but installed 0.66b2",
+    "torch 2.14.0+cu132 requires nvidia-nccl-cu13==2.30.7 but installed 2.32.3"
+  ],
+  "diagnostic_succeeded": true,
+  "gpu_execution_verified": false,
+  "inventory_artifact_sha256": "e3095031fde0de6760975d97eb9889a101fbdc686ef066954008e05eba6cd553",
+  "product_oci_built": false,
+  "python": "3.14.11",
+  "raw_pip_check_exit_code": 1,
+  "scope": "ACTUAL_PRIVATE_CPU_READ_ONLY_UPSTREAM_DEPENDENCY_DIAGNOSTIC_SUMMARY",
+  "simulated_apt_exact_removals": [
+    "python3-cryptography",
+    "python3-jwt",
+    "python3-launchpadlib",
+    "python3-lazr.restfulclient",
+    "python3-oauthlib",
+    "python3-software-properties",
+    "software-properties-common"
+  ],
+  "source": "Buildkite private diagnostic #5; raw artifact remains private in CI",
+  "strict_dependency_gate_passed": false
+}

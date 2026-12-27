@@ -1,0 +1,433 @@
+name: Verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '22'
+      - name: Check Git tracked source inventory
+        run: python3 repository_check.py
+      - name: Reproduce and independently verify source-only ZIP
+        run: |
+          python3 package_source.py --version 1.0.0-rc2 --output "$RUNNER_TEMP/gf-source-a.zip"
+          python3 package_source.py --version 1.0.0-rc2 --output "$RUNNER_TEMP/gf-source-b.zip"
+          cmp "$RUNNER_TEMP/gf-source-a.zip" "$RUNNER_TEMP/gf-source-b.zip"
+          python3 verify_release.py "$RUNNER_TEMP/gf-source-a.zip"
+          sha256sum "$RUNNER_TEMP/gf-source-a.zip"
+      - run: make smoke
+      - run: python3 -m compileall -q .
+      - name: Exact public lock metadata and hash check
+        if: matrix.python == '3.12'
+        run: python3 dependency_advisories.py --check-public
+  cpu-release-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - name: Exercise every representative scale, logical fault fencing and recovery
+        run: python3 enterprise_acceptance.py
+      - name: Sustained 128-slot CPU reference traffic and shared-state gateway loss
+        run: python3 benchmark_sustained.py --rounds 4
+      - name: Rehearse admitted CPU fixture serving at representative logical sizes
+        run: |
+          for size in 1 2 8 128; do
+            python3 benchmark_serving.py fixture --scenario "$size" --fixture-load admitted
+          done
+      - name: Verify clean archive installation, CPU rollout and rollback
+        run: |
+          python3 package_source.py --version 1.0.0-rc2 --output "$RUNNER_TEMP/gf-delivery.zip"
+          python3 delivery.py cpu-install --archive "$RUNNER_TEMP/gf-delivery.zip" --destination "$RUNNER_TEMP/gf-install" --confirm-trusted-release
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.12@sha256:6114b760ee2297b648beb51c25a7beb32c5096e4a7c20d9f74191a58f6206934
+        env:
+          POSTGRES_PASSWORD: ephemeral-ci-only
+          POSTGRES_DB: gpu_fabric_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      GPU_FABRIC_TEST_PG_DSN: postgresql://postgres:ephemeral-ci-only@127.0.0.1:5432/gpu_fabric_ci
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - run: >-
+          python3 -m pip install --only-binary=:all: --require-hashes -r requirements-ha-linux-amd64-py312.lock
+      - run: python3 -m unittest discover -s tests -v
+      - run: python3 benchmark_sustained.py --real-pg --confirm-disposable-pg --rounds 2
+      - name: Real TLS Prometheus monitoring acceptance
+        run: |
+          mkdir -p "$RUNNER_TEMP/gf-prometheus"
+          cd "$RUNNER_TEMP/gf-prometheus"
+          curl -fsSL --retry 2 --max-time 120 https://github.com/prometheus/prometheus/releases/download/v3.17.0/prometheus-3.17.0.linux-amd64.tar.gz -o prometheus.tar.gz
+          echo "9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427  prometheus.tar.gz" | sha256sum -c
+          tar -xzf prometheus.tar.gz --strip-components=1 prometheus-3.17.0.linux-amd64/prometheus prometheus-3.17.0.linux-amd64/promtool
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gf-prometheus/promtool" check rules deploy/monitoring/gpu-fabric.rules.yml
+          "$RUNNER_TEMP/gf-prometheus/promtool" test rules deploy/monitoring/rules.test.yml
+          "$RUNNER_TEMP/gf-prometheus/promtool" check config --syntax-only deploy/monitoring/prometheus.example.yml
+          python3 monitoring_lab.py --tool-dir "$RUNNER_TEMP/gf-prometheus" --confirm-disposable-pg
+  kubernetes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - run: |
+          helm version
+          kind version
+          kubectl version --client
+          docker build -f Dockerfile.pool --build-arg BASE_IMAGE=python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 -t gpu-fabric:ci .
+          kind create cluster --name gf-ci
+          kind load docker-image gpu-fabric:ci --name gf-ci
+      - run: bash ci_k8s_smoke.sh
+      - if: always()
+        run: kind delete cluster --name gf-ci
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install -r requirements-ui-test.txt
+      - run: python3 -m playwright install --with-deps chromium
+      - run: python3 ui/browser_smoke.py
+      - run: python3 ui/network_model_smoke.py
+      - run: python3 ui/serving_browser_smoke.py
+      - run: python3 ui/p0_browser_smoke.py
+  pg-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Actual PostgreSQL-only image and strict supply-chain qualification
+        env:
+          GF_IMAGE_AUDIT_STRICT: '1'
+          GF_RELEASE_EVIDENCE_DIR: ${{ runner.temp }}/gf-release-evidence
+        run: bash ci_pg_only_runtime.sh
+      - name: Retain private full image audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pg-only-image-audit
+          path: ${{ runner.temp }}/gf-release-evidence
+          retention-days: 1
+          if-no-files-found: warn
+  development-pool-diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Build development-only pool and report all vulnerabilities (NOT release-qualified)
+        env:
+          GF_IMAGE_AUDIT_VARIANTS: pool
+          GF_IMAGE_AUDIT_STRICT: '0'
+          GF_RELEASE_EVIDENCE_DIR: ${{ runner.temp }}/gf-release-evidence
+        run: bash ci_image_audit.sh
+      - name: Report explicit development image qualification (not a release gate)
+        if: always()
+        run: |
+          python3 - <<'PYREPORT'
+          import json,os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'gf-release-evidence/cpu-audit/pool.gate.json'
+          if p.exists():
+              result=json.loads(p.read_text())
+              print('DEVELOPMENT_IMAGE_NOT_FOR_RELEASE',json.dumps(result))
+          else:
+              print('DEVELOPMENT_IMAGE_SCAN_UNVERIFIED')
+          PYREPORT
+      - name: Retain private CPU pool image audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pool-image-audit
+          path: ${{ runner.temp }}/gf-release-evidence
+          retention-days: 1
+          if-no-files-found: warn
+  cuda-worker-oci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - name: Recover disk from unused preinstalled SDKs on disposable hosted runner only
+        run: |
+          set -euo pipefail
+          [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+          df -h "$RUNNER_TEMP" /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo rm -rf /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/node /usr/local/swift /usr/lib/jvm /usr/local/share/powershell
+          # Fresh GitHub-hosted runner only: remove unused cached container layers.
+          docker builder prune --all --force
+          df -h "$RUNNER_TEMP" /
+      - name: Build actual reviewed CUDA worker OCI on CPU runner (no GPU runtime)
+        env:
+          GF_CONFIRM_CUDA_OCI_BUILD: '1'
+          GF_RELEASE_EVIDENCE_DIR: ${{ runner.temp }}/gf-release-evidence
+        run: bash ci_cuda_worker_oci.sh
+      - name: Retain private CUDA-worker image audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cuda-worker-image-audit
+          path: ${{ runner.temp }}/gf-release-evidence
+          retention-days: 1
+          if-no-files-found: warn
+  engine-oci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [vllm, sglang]
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - name: Recover disk from unused preinstalled SDKs on disposable hosted runner only
+        run: |
+          set -euo pipefail
+          [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+          df -h "$RUNNER_TEMP" /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo rm -rf /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/node /usr/local/swift /usr/lib/jvm /usr/local/share/powershell
+          # Fresh GitHub-hosted runner only: remove unused cached container layers.
+          docker builder prune --all --force
+          df -h "$RUNNER_TEMP" /
+      - name: Actual pinned engine OCI build, inventory and vulnerability scan
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/gf-engine-tools"
+          evidence="$RUNNER_TEMP/gf-engine-evidence"
+          mkdir -p "$work" "$evidence"
+          python3 ci_engine_image_audit.py plan --engine "$ENGINE" > "$evidence/plan.json"
+          curl -fsSL --retry 2 -o "$work/syft_1.58.0_linux_amd64.tar.gz" https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz
+          curl -fsSL --retry 2 -o "$work/grype_0.124.0_linux_amd64.tar.gz" https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz
+          echo "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8  $work/syft_1.58.0_linux_amd64.tar.gz" | sha256sum -c -
+          echo "eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe  $work/grype_0.124.0_linux_amd64.tar.gz" | sha256sum -c -
+          tar -xzf "$work/grype_0.124.0_linux_amd64.tar.gz" -C "$work" grype
+          GRYPE_CHECK_FOR_APP_UPDATE=false GRYPE_DB_CACHE_DIR="$work/db" "$work/grype" db update
+          python3 ci_engine_image_audit.py run --engine "$ENGINE" --evidence "$evidence/result" --db "$work/db" --syft-archive "$work/syft_1.58.0_linux_amd64.tar.gz" --grype-archive "$work/grype_0.124.0_linux_amd64.tar.gz" --confirm-disposable-cpu-runner --confirm-public-base-evaluation-terms --allow-pull
+      - name: Retain private engine audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: engine-oci-${{ matrix.engine }}
+          path: ${{ runner.temp }}/gf-engine-evidence
+          retention-days: 1
+          if-no-files-found: warn
+  llama-security-repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - name: Recover disk from unused preinstalled SDKs on disposable hosted runner only
+        run: |
+          set -euo pipefail
+          [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+          df -h "$RUNNER_TEMP" /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo rm -rf /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/node /usr/local/swift /usr/lib/jvm /usr/local/share/powershell
+          # Fresh GitHub-hosted runner only: remove unused cached container layers.
+          docker builder prune --all --force
+          df -h "$RUNNER_TEMP" /
+      - name: Actual server-only llama.cpp security repair, runtime probe and strict scan
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/gf-llama-tools"
+          evidence="$RUNNER_TEMP/gf-llama-evidence"
+          mkdir -p "$work" "$evidence"
+          python3 ci_llama_hardened.py plan > "$evidence/plan.json"
+          curl -fsSL --retry 2 -o "$work/syft_1.58.0_linux_amd64.tar.gz" https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz
+          curl -fsSL --retry 2 -o "$work/grype_0.124.0_linux_amd64.tar.gz" https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz
+          echo "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8  $work/syft_1.58.0_linux_amd64.tar.gz" | sha256sum -c -
+          echo "eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe  $work/grype_0.124.0_linux_amd64.tar.gz" | sha256sum -c -
+          tar -xzf "$work/grype_0.124.0_linux_amd64.tar.gz" -C "$work" grype
+          GRYPE_CHECK_FOR_APP_UPDATE=false GRYPE_DB_CACHE_DIR="$work/db" "$work/grype" db update
+          python3 ci_llama_hardened.py run --output "$evidence/result" --db "$work/db" --syft-archive "$work/syft_1.58.0_linux_amd64.tar.gz" --grype-archive "$work/grype_0.124.0_linux_amd64.tar.gz" --confirm-disposable-cpu-runner --confirm-public-base-evaluation-terms
+      - name: Retain private repaired llama audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: llama-security-repair
+          path: ${{ runner.temp }}/gf-llama-evidence
+          retention-days: 1
+          if-no-files-found: warn
+  distributed-security-repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - name: Recover disk from unused preinstalled SDKs on disposable hosted runner only
+        run: |
+          set -euo pipefail
+          [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+          df -h "$RUNNER_TEMP" /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo rm -rf /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/node /usr/local/swift /usr/lib/jvm /usr/local/share/powershell
+          # Fresh GitHub-hosted runner only: remove unused cached container layers.
+          docker builder prune --all --force
+          df -h "$RUNNER_TEMP" /
+      - name: Actual distributed dependency repair, CPU Torch probe and strict scan
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/gf-distributed-tools"
+          evidence="$RUNNER_TEMP/gf-distributed-evidence"
+          mkdir -p "$work" "$evidence"
+          python3 ci_distributed_hardened.py plan > "$evidence/plan.json"
+          curl -fsSL --retry 2 -o "$work/syft_1.58.0_linux_amd64.tar.gz" https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz
+          curl -fsSL --retry 2 -o "$work/grype_0.124.0_linux_amd64.tar.gz" https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz
+          echo "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8  $work/syft_1.58.0_linux_amd64.tar.gz" | sha256sum -c -
+          echo "eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe  $work/grype_0.124.0_linux_amd64.tar.gz" | sha256sum -c -
+          tar -xzf "$work/grype_0.124.0_linux_amd64.tar.gz" -C "$work" grype
+          GRYPE_CHECK_FOR_APP_UPDATE=false GRYPE_DB_CACHE_DIR="$work/db" "$work/grype" db update
+          python3 ci_distributed_hardened.py run --output "$evidence/result" --db "$work/db" --syft-archive "$work/syft_1.58.0_linux_amd64.tar.gz" --grype-archive "$work/grype_0.124.0_linux_amd64.tar.gz" --confirm-disposable-cpu-runner --confirm-public-base-evaluation-terms --confirm-disposable-hosted-cleanup
+      - name: Retain private repaired llama audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: distributed-security-repair
+          path: ${{ runner.temp }}/gf-distributed-evidence
+          retention-days: 1
+          if-no-files-found: warn
+  network-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - run: bash ci_network_policy.sh
+      - if: always()
+        run: kind delete cluster --name gf-net-ci
+  identity-unix-transport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - name: Actual private Unix domain HTTP fixture (no GPU)
+        run: python3 ci_uds_lab.py --confirm-disposable-fixture
+      - name: Real isolated Keycloak HTTPS and token revocation
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="${JAVA_HOME_21_X64:?JDK 21 required}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          mkdir -p "$RUNNER_TEMP/gf-idp"
+          archive="$RUNNER_TEMP/gf-idp/keycloak-26.8.4.tar.gz"
+          curl --fail --silent --show-error --location --retry 2 --max-time 180 -o "$archive" https://github.com/keycloak/keycloak/releases/download/26.8.4/keycloak-26.8.4.tar.gz
+          echo "2668ac3b86df262d3ee1356ab90610606d2648ef7f0cce7b718d62be52e9f9cd  $archive" | sha256sum -c -
+          python3 ci_identity_lab.py --archive "$archive" --confirm-disposable-local-idp
+          rm -f "$archive"
+  cnpg:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {round: '1', reuse: '0'}
+          - {round: '2', reuse: '30'}
+          - {round: '3', reuse: '30'}
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - name: Actual three-node CNPG and Hub recovery
+        env:
+          GF_CNPG_ROUND_ID: ${{ matrix.round }}
+          GF_CNPG_REUSE_SECONDS: ${{ matrix.reuse }}
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 -f Dockerfile.pg-only --build-arg BASE_IMAGE=python:3.12-alpine@sha256:8c37df459620ab644e3142a181e01740087b8ad1b0fe52b82529949098fb8e10 -t gpu-fabric:ha-ci .
+          kind create cluster --name gf-ha-ci --config ci_kind_ha.yaml --image kindest/node:v1.34.3@sha256:08497ee19eace7b4b5348db5c6a1591d7752b164530a36f855cb0f2bdcbadd48 --wait 180s
+          kind load docker-image gpu-fabric:ha-ci --name gf-ha-ci
+          bash ci_cnpg_ha.sh
+      - name: Retain per-round CNPG evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cnpg-round-${{ matrix.round }}
+          path: ${{ runner.temp }}/gf-cnpg-result-round-${{ matrix.round }}.json
+          retention-days: 1
+          if-no-files-found: warn
+      - name: Report non-secret state and remove disposable cluster
+        if: always()
+        run: |
+          if kind get clusters | grep -Fxq gf-ha-ci; then
+            kubectl --context kind-gf-ha-ci --request-timeout=10s get nodes -o wide || true
+            kubectl --context kind-gf-ha-ci --request-timeout=10s get pods -A -o wide || true
+            timeout 60s kind delete cluster --name gf-ha-ci
+          fi

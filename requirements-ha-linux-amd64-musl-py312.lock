@@ -1,0 +1,4 @@
+# Candidate Linux amd64 musllinux 1.2 CPython 3.12 wheels.
+psycopg==3.3.11 --hash=sha256:df7bcaeacddfe33dd05bf8d83b1ea575af3a1f79346f6a675f5f78d32eccc94e
+psycopg-binary==3.3.11 --hash=sha256:411c42bc94fbc1290207afa146d1fac9da8b9464e2f0618b242af5f2b740b93f
+typing-extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8

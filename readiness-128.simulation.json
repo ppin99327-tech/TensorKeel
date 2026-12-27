@@ -1,0 +1,145 @@
+{
+  "target_normal_gpu_slots": 128,
+  "checks": [
+    {
+      "check": "production inventory",
+      "configuration": "needs_attention",
+      "detail": "synthetic inventory must never start production",
+      "runtime_verified": false
+    },
+    {
+      "check": "GPU fleet size",
+      "configuration": "configured",
+      "detail": "128 GPU slots; requested normal capacity 128",
+      "runtime_verified": false
+    },
+    {
+      "check": "fault-domain labels",
+      "configuration": "needs_attention",
+      "detail": "explicit rack and independent power-feed labels required; never infer from hostname",
+      "runtime_verified": false
+    },
+    {
+      "check": "per-service capacity targets",
+      "configuration": "configured",
+      "detail": "define required surviving slots explicitly for each distinct profile and trust domain",
+      "runtime_verified": false
+    },
+    {
+      "check": "N+1 target per service pool",
+      "configuration": "needs_attention",
+      "detail": "planning estimate only; set per-service required slot target instead of assuming all GPUs interchangeable",
+      "runtime_verified": false
+    },
+    {
+      "check": "external result storage",
+      "configuration": "needs_attention",
+      "detail": "separate immutable result backend; verify real storage redundancy, access policy and capacity",
+      "runtime_verified": false
+    },
+    {
+      "check": "named operations credentials",
+      "configuration": "needs_attention",
+      "detail": "viewer/operator separation; live SSO and rotation remain separate implementation",
+      "runtime_verified": false
+    },
+    {
+      "check": "independent node observers",
+      "configuration": "needs_attention",
+      "detail": "node signals must come from an approved independent observer; GPU and power domains require additional scoped authorization",
+      "runtime_verified": false
+    },
+    {
+      "check": "vLLM trust domains",
+      "configuration": "configured",
+      "detail": "one explicitly assigned trusted model-engine domain; data/cache isolation needs actual verification",
+      "runtime_verified": false
+    },
+    {
+      "check": "versioned performance calibration",
+      "configuration": "needs_attention",
+      "detail": "pin immutable model/runtime version; run actual benchmark",
+      "runtime_verified": false
+    },
+    {
+      "check": "tenant governance",
+      "configuration": "needs_attention",
+      "detail": "define organization limits, project credentials and SLA",
+      "runtime_verified": false
+    },
+    {
+      "check": "real GPU/driver/engine SKU matrix",
+      "configuration": "requires_live_verification",
+      "runtime_verified": false
+    },
+    {
+      "check": "K8s node/device isolation and topology",
+      "configuration": "requires_live_verification",
+      "runtime_verified": false
+    },
+    {
+      "check": "PostgreSQL failover and PITR",
+      "configuration": "requires_live_verification",
+      "runtime_verified": false
+    },
+    {
+      "check": "storage replication and credential rotation",
+      "configuration": "requires_live_verification",
+      "runtime_verified": false
+    },
+    {
+      "check": "cross-site fencing RPO/RTO drill",
+      "configuration": "requires_live_verification",
+      "runtime_verified": false
+    },
+    {
+      "check": "TLS/mTLS and SSO",
+      "configuration": "requires_live_verification",
+      "runtime_verified": false
+    },
+    {
+      "check": "load/soak/security tests",
+      "configuration": "requires_live_verification",
+      "runtime_verified": false
+    },
+    {
+      "check": "backup retention and legal/FTO",
+      "configuration": "requires_live_verification",
+      "runtime_verified": false
+    }
+  ],
+  "resilience_plan": [
+    {
+      "profile": "matmul",
+      "trust_domain": "",
+      "installed_slots": 128,
+      "required_slots": 128,
+      "normal_target_satisfied": true,
+      "single_domain_failure": {
+        "node": {
+          "largest_loss": 8,
+          "remaining": 120,
+          "target_satisfied": false,
+          "extra_slots_at_same_largest_failure": 8
+        },
+        "rack": {
+          "largest_loss": null,
+          "remaining": null,
+          "target_satisfied": null
+        },
+        "power_domain": {
+          "largest_loss": null,
+          "remaining": null,
+          "target_satisfied": null
+        },
+        "one_gpu": {
+          "largest_loss": 1,
+          "remaining": 127,
+          "target_satisfied": false,
+          "extra_slots": 1
+        }
+      }
+    }
+  ],
+  "verdict": "configuration review only, NOT production certification"
+}

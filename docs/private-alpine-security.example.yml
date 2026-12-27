@@ -1,0 +1,20 @@
+name: Private patched Alpine image real PostgreSQL acceptance
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: private-container-lab
+  cancel-in-progress: true
+jobs:
+  alpine-security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Patched CPU images, local SBOM audit and real PG17 and PG18
+        run: bash ci_alpine_security.sh

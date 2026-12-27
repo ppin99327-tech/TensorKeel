@@ -1,0 +1,37 @@
+# Operator-selected private workflow. Do not wire this to push/pull_request
+# without separately authorizing standard-runner minutes.
+name: Private CPU image acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: CPU images to build, scan and qualify
+        type: choice
+        options: [pgonly, development-glibc, development-all]
+        default: pgonly
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: private-container-lab
+  cancel-in-progress: true
+jobs:
+  image-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GF_IMAGE_AUDIT_STRICT: '1'
+      GF_SCOPE: ${{ inputs.scope }}
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Actual local OCI build and current full SBOM vulnerability scan
+        shell: bash
+        run: |
+          case "$GF_SCOPE" in
+            pgonly) bash ci_pg_only_runtime.sh ;;
+            development-glibc) GF_IMAGE_AUDIT_VARIANTS='ha s3' bash ci_image_audit.sh ;;
+            development-all) GF_IMAGE_AUDIT_VARIANTS='ha s3 alpine-ha alpine-s3' bash ci_image_audit.sh ;;
+            *) exit 2 ;;
+          esac

@@ -1,0 +1,17 @@
+name: Feature or compatibility request
+description: Describe a concrete workload or operational need
+body:
+  - type: textarea
+    id: usecase
+    attributes:
+      label: Workload and operational goal
+      description: Explain the behavior you need; omit confidential data.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Measurable acceptance criteria
+      description: Include target hardware, runtime and expected result when known.
+    validations:
+      required: true

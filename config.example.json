@@ -1,0 +1,1 @@
+{"research":{"weight":2,"max_pending":16,"max_pending_bytes":33554432,"max_job_bytes":8388608,"daily_units":100000,"token_env":"RESEARCH_TOKEN"},"inference":{"weight":1,"max_pending":8,"max_pending_bytes":16777216,"max_job_bytes":8388608,"daily_units":50000,"token_env":"INFERENCE_TOKEN"}}

@@ -1,0 +1,449 @@
+{
+  "objects": [
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "gf-config",
+        "namespace": "gf-dev"
+      },
+      "data": {
+        "config.json": "{\"admin_token_env\": \"ADMIN_TOKEN\", \"tenants\": {\"research\": {\"token_env\": \"RESEARCH_TOKEN\", \"weight\": 2, \"max_pending\": 64, \"max_bytes\": 33554432, \"daily_units\": 100000, \"profiles\": [\"matmul\"], \"wait_seconds\": 90}, \"inference\": {\"token_env\": \"INFERENCE_TOKEN\", \"weight\": 1, \"max_pending\": 64, \"max_bytes\": 33554432, \"daily_units\": 50000, \"profiles\": [\"matmul\"], \"wait_seconds\": 60}}, \"workers\": {\"worker-a\": {\"token_env\": \"WORKER_A_TOKEN\", \"node\": \"demo-node-a\", \"physical_id\": \"demo-cpu-a\", \"profile\": \"matmul\", \"batch_bytes\": 8388608, \"batch_size\": 4, \"rate_yuan_hour\": 0, \"backend\": \"cpu\"}, \"worker-b\": {\"token_env\": \"WORKER_B_TOKEN\", \"node\": \"demo-node-b\", \"physical_id\": \"demo-cpu-b\", \"profile\": \"matmul\", \"batch_bytes\": 8388608, \"batch_size\": 4, \"rate_yuan_hour\": 0, \"backend\": \"cpu\"}}}"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "gf-ledger",
+        "namespace": "gf-dev"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "8Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "gf-hub",
+        "namespace": "gf-dev"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "gf-hub"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "gf-hub"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              },
+              "fsGroup": 1000
+            },
+            "containers": [
+              {
+                "name": "hub",
+                "image": "gpu-fabric:dev",
+                "command": [
+                  "python3",
+                  "/app/gateway.py"
+                ],
+                "args": [
+                  "--config",
+                  "/config/config.json",
+                  "--db",
+                  "/data/hub.db",
+                  "--host",
+                  "0.0.0.0",
+                  "--port",
+                  "8090",
+                  "--private-network"
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8090,
+                    "name": "http"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "ADMIN_TOKEN",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "gf-tokens",
+                        "key": "ADMIN_TOKEN"
+                      }
+                    }
+                  },
+                  {
+                    "name": "RESEARCH_TOKEN",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "gf-tokens",
+                        "key": "RESEARCH_TOKEN"
+                      }
+                    }
+                  },
+                  {
+                    "name": "INFERENCE_TOKEN",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "gf-tokens",
+                        "key": "INFERENCE_TOKEN"
+                      }
+                    }
+                  },
+                  {
+                    "name": "WORKER_A_TOKEN",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "gf-tokens",
+                        "key": "WORKER_A_TOKEN"
+                      }
+                    }
+                  },
+                  {
+                    "name": "WORKER_B_TOKEN",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "gf-tokens",
+                        "key": "WORKER_B_TOKEN"
+                      }
+                    }
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "config",
+                    "mountPath": "/config",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "data",
+                    "mountPath": "/data"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "2",
+                    "memory": "1Gi"
+                  }
+                },
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/readyz",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "timeoutSeconds": 10,
+                  "periodSeconds": 10
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "timeoutSeconds": 3,
+                  "periodSeconds": 10
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "config",
+                "configMap": {
+                  "name": "gf-config"
+                }
+              },
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "gf-ledger"
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 45
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "gf-hub",
+        "namespace": "gf-dev"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "gf-hub"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8090,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "gf-worker-a",
+        "namespace": "gf-dev"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "gf-worker",
+            "worker": "worker-a"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "gf-worker",
+              "worker": "worker-a"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "worker",
+                "image": "gpu-fabric:dev",
+                "command": [
+                  "python3",
+                  "/app/worker.py"
+                ],
+                "args": [
+                  "--hub",
+                  "http://gf-hub.gf-dev.svc:8090",
+                  "--backend",
+                  "cpu",
+                  "--token-env",
+                  "WORKER_A_TOKEN",
+                  "--private-test-http",
+                  "--demo-id",
+                  "demo-cpu-a"
+                ],
+                "env": [
+                  {
+                    "name": "WORKER_A_TOKEN",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "gf-tokens",
+                        "key": "WORKER_A_TOKEN"
+                      }
+                    }
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "2",
+                    "memory": "2Gi"
+                  }
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 430
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "gf-worker-b",
+        "namespace": "gf-dev"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "gf-worker",
+            "worker": "worker-b"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "gf-worker",
+              "worker": "worker-b"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "worker",
+                "image": "gpu-fabric:dev",
+                "command": [
+                  "python3",
+                  "/app/worker.py"
+                ],
+                "args": [
+                  "--hub",
+                  "http://gf-hub.gf-dev.svc:8090",
+                  "--backend",
+                  "cpu",
+                  "--token-env",
+                  "WORKER_B_TOKEN",
+                  "--private-test-http",
+                  "--demo-id",
+                  "demo-cpu-b"
+                ],
+                "env": [
+                  {
+                    "name": "WORKER_B_TOKEN",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "gf-tokens",
+                        "key": "WORKER_B_TOKEN"
+                      }
+                    }
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "2",
+                    "memory": "2Gi"
+                  }
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 430
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "gf-hub-private",
+        "namespace": "gf-dev"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app": "gf-hub"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app": "gf-worker"
+                  }
+                }
+              },
+              {
+                "namespaceSelector": {
+                  "matchLabels": {
+                    "gpu-fabric.io/approved-client": "true"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 8090
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

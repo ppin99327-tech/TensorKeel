@@ -1,0 +1,10 @@
+{{- if not .Values.objects }}
+{{- fail "Render inventory with deploy/helm_values.py before installation" }}
+{{- end }}
+{{- range .Values.objects }}
+{{- if ne .metadata.namespace $.Release.Namespace }}
+{{- fail "Rendered objects must match the selected release namespace" }}
+{{- end }}
+---
+{{ toYaml . }}
+{{- end }}

@@ -1,0 +1,73 @@
+{
+  "scope": "actual localhost HTTP and CPU exact matrix jobs, three shared logical Hubs; SQLite test ledger; injected logical GPU/node/memory/power/rack events, no physical hardware/GPU/network failure",
+  "real_elapsed_s": 152.207,
+  "workers": 128,
+  "distinct_jobs": 768,
+  "distinct_workers_completed": 128,
+  "duplicate_submissions_and_completion_receipts_verified": 768,
+  "cross_tenant_reads_rejected": 768,
+  "p95_client_latency_s": 22.894,
+  "phases": [
+    {
+      "round": 1,
+      "jobs": 128,
+      "duration_s": 24.529,
+      "affected_slots": 0,
+      "stale_completions_rejected": 0,
+      "pure_retries": 0,
+      "overlap_recovery_refused": false,
+      "live_hubs": 3
+    },
+    {
+      "round": 2,
+      "jobs": 128,
+      "duration_s": 19.858,
+      "affected_slots": 0,
+      "stale_completions_rejected": 0,
+      "pure_retries": 0,
+      "overlap_recovery_refused": false,
+      "live_hubs": 3
+    },
+    {
+      "round": 3,
+      "jobs": 128,
+      "duration_s": 29.351,
+      "affected_slots": 49,
+      "stale_completions_rejected": 49,
+      "pure_retries": 49,
+      "overlap_recovery_refused": true,
+      "live_hubs": 2
+    },
+    {
+      "round": 4,
+      "jobs": 128,
+      "duration_s": 14.787,
+      "affected_slots": 0,
+      "stale_completions_rejected": 0,
+      "pure_retries": 0,
+      "overlap_recovery_refused": false,
+      "live_hubs": 2
+    },
+    {
+      "round": 5,
+      "jobs": 128,
+      "duration_s": 25.007,
+      "affected_slots": 49,
+      "stale_completions_rejected": 49,
+      "pure_retries": 49,
+      "overlap_recovery_refused": true,
+      "live_hubs": 2
+    },
+    {
+      "round": 6,
+      "jobs": 128,
+      "duration_s": 32.343,
+      "affected_slots": 0,
+      "stale_completions_rejected": 0,
+      "pure_retries": 0,
+      "overlap_recovery_refused": false,
+      "live_hubs": 2
+    }
+  ],
+  "passed": true
+}

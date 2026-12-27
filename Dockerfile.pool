@@ -1,0 +1,13 @@
+# Use immutable, vetted Python or CUDA/PyTorch image; optional libraries supplied by operator.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG BASE_IMAGE
+RUN --network=none python3 -c 'import re,sys; assert re.fullmatch(r".+@sha256:[0-9a-f]{64}",sys.argv[1]), "immutable base image digest required"' "${BASE_IMAGE}"
+WORKDIR /app
+COPY LICENSE NOTICE THIRD_PARTY_NOTICES.md requirements-pip.lock /app/
+RUN python3 -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r /app/requirements-pip.lock && python3 -m pip check
+COPY ingress.py credentials.py api_contract.py sqlite_security.py broker.py inference.py telemetry.py kv.py perf.py faults.py compliance.py release_gate.py storage.py hub.py pgstore.py enterprise_identity.py gateway.py ops_capacity.py enterprise_ops.py resource_accounting.py worker.py software_slices.py slice_executor.py vllm_slice_executor.py supervise_vllm.py model_manifest.py model_install.py model_admin.py rdma_fabric.py fabric_admin.py model_distribution.py serving_engines.py serving_protocol.py serving_plane.py kv_affinity.py serving_admin.py serving_lifecycle.py serving_autoscale.py serving_gate.py serving_controller.py serving_runtime.py serving_launch.py serving_status.py node_admin.py node_enrollment.py node_admission.py gpu_acceptance.py dashboard.html /app/
+COPY deploy/collect_node.py /app/deploy/collect_node.py
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+USER 1000
+ENTRYPOINT ["python3","/app/gateway.py"]

@@ -1,0 +1,26 @@
+# Optional only on clusters with explicit model-serving plane enabled.
+# Daily/shared ledger gauges must not be summed by Hub count.
+groups:
+  - name: gpu-fabric-serving
+    rules:
+      - alert: GpuFabricServingLedgerUnavailable
+        expr: gpu_fabric_serving_ledger_ready == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Serving ledger unavailable; fail-closed admission and inspect PostgreSQL.
+      - alert: GpuFabricServingNoHealthyReplica
+        expr: gpu_fabric_serving_configured_replicas > 0 and gpu_fabric_serving_healthy_replicas == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: No reviewed serving endpoint is healthy from this gateway.
+      - alert: GpuFabricServingUncertainRequests
+        expr: gpu_fabric_serving_uncertain_requests > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Verify uncertain upstream work stopped before operator reconciliation.

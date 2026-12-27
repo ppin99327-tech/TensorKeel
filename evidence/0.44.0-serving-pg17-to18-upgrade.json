@@ -1,0 +1,40 @@
+{
+  "scope": "real PostgreSQL 17.12 to 18.7 separate loopback clusters on one host; exact reviewed serving DDL and same policy; actual CLI and transaction guards; not physical disaster or GPU",
+  "migration_tests": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_s": 20.253
+  },
+  "existing_gate_regression": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_s": 4.016
+  },
+  "in_memory_serving_integration": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 2,
+    "elapsed_s": 8.037
+  },
+  "checks": [
+    "active gate and uncertain receipt rejected before snapshot",
+    "actual target schema+guard committed then injected restore failure retained guard",
+    "permanent prepromotion abort and source resumption",
+    "old source and target runtime transactions refused while guarded",
+    "actual PG17-to18 data-only archive signed HMAC",
+    "one target cutover marker prevents second promotion and blind rollback",
+    "preserved old gate receipts but no stale gate reopening",
+    "preserved settled and reconciled uncertain charges and duplicate key denial",
+    "valid API key digest preserved and revoked key refused",
+    "locality hint discarded, plan generation preserved",
+    "changed policy rejected and new PG18 serving receipt completed"
+  ],
+  "limitations": [
+    "only exact current reviewed schema and same-policy migration; unsupported older schema and policy changes fail closed",
+    "operator external runtime/old-binary/engine fencing required",
+    "no real GPU or physical independence",
+    "64 MiB/100000 rows max"
+  ]
+}

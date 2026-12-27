@@ -1,0 +1,230 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "gpu-fabric-policy",
+        "namespace": "gpu-fabric-app"
+      },
+      "data": {
+        "tenants.json": "{\"research\": {\"weight\": 2, \"max_pending\": 16, \"max_pending_bytes\": 33554432, \"max_job_bytes\": 8388608, \"daily_units\": 100000, \"token_env\": \"RESEARCH_TOKEN\"}, \"inference\": {\"weight\": 1, \"max_pending\": 8, \"max_pending_bytes\": 16777216, \"max_job_bytes\": 8388608, \"daily_units\": 50000, \"token_env\": \"INFERENCE_TOKEN\"}}"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "gpu-fabric-ledger",
+        "namespace": "gpu-fabric-app"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "4Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "gpu-fabric-application",
+        "namespace": "gpu-fabric-app"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "gpu-fabric-application"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "gpu-fabric-application"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "fsGroup": 1000,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "broker",
+                "image": "example.invalid/gpu-fabric:0.4",
+                "args": [
+                  "--backend",
+                  "cuda",
+                  "--config",
+                  "/config/tenants.json",
+                  "--db",
+                  "/data/jobs.db",
+                  "--host",
+                  "0.0.0.0",
+                  "--allow-private-network"
+                ],
+                "env": [
+                  {
+                    "name": "RESEARCH_TOKEN",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "gpu-fabric-keys",
+                        "key": "RESEARCH_TOKEN"
+                      }
+                    }
+                  },
+                  {
+                    "name": "INFERENCE_TOKEN",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "gpu-fabric-keys",
+                        "key": "INFERENCE_TOKEN"
+                      }
+                    }
+                  }
+                ],
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8080
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/readyz",
+                    "port": "http"
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "500m",
+                    "memory": "1Gi",
+                    "nvidia.com/gpu": 1
+                  },
+                  "limits": {
+                    "cpu": "4",
+                    "memory": "8Gi",
+                    "nvidia.com/gpu": 1
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "config",
+                    "mountPath": "/config",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "data",
+                    "mountPath": "/data"
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "runAsNonRoot": true,
+                  "runAsUser": 1000
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "config",
+                "configMap": {
+                  "name": "gpu-fabric-policy"
+                }
+              },
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "gpu-fabric-ledger"
+                }
+              }
+            ],
+            "nodeSelector": {
+              "nvidia.com/gpu.sharing-strategy": "none",
+              "nvidia.com/mig.strategy": "none"
+            }
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "gpu-fabric-application",
+        "namespace": "gpu-fabric-app"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "gpu-fabric-application"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8080,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "gpu-fabric-private",
+        "namespace": "gpu-fabric-app"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app": "gpu-fabric-application"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "namespaceSelector": {
+                  "matchLabels": {
+                    "gpu-fabric.io/approved-client": "true"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 8080
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+name: Private Docker and Kubernetes CPU acceptance
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: private-container-lab
+  cancel-in-progress: true
+jobs:
+  kind-cpu:
+    # Standard VM only; no larger runner, no GPU, no artifact persistence.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Inspect actual container and cluster tools
+        run: |
+          docker info --format 'Docker server={{.ServerVersion}}'
+          kind version
+          kubectl version --client
+          helm version --short
+      - name: Build actual OCI image and create disposable Kind cluster
+        run: |
+          docker pull python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+          docker image inspect python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 --format '{{json .RepoDigests}}'
+          docker build -f Dockerfile.pool --build-arg BASE_IMAGE=python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 -t gpu-fabric:ci .
+          docker image inspect gpu-fabric:ci --format 'image={{.Id}} bytes={{.Size}}'
+          kind create cluster --name gf-ci --wait 120s
+          kind load docker-image gpu-fabric:ci --name gf-ci
+      - name: Run actual Helm Pod and worker CPU job
+        run: bash ci_k8s_smoke.sh
+      - name: Report actual Pod phases and image IDs
+        if: always()
+        run: |
+          kubectl --context kind-gf-ci -n gf-ci get pods -o wide || true
+          kubectl --context kind-gf-ci -n gf-ci get pods -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.phase}{" "}{.status.containerStatuses[*].imageID}{"\n"}{end}' || true
+      - name: Remove isolated cluster
+        if: always()
+        run: kind delete cluster --name gf-ci
+      - name: Actual PostgreSQL container and two-Hub regression
+        run: |
+          set -euo pipefail
+          docker pull postgres:17
+          docker image inspect postgres:17 --format '{{json .RepoDigests}}'
+          pw="$(python3 -c 'import secrets;print(secrets.token_hex(24))')"
+          echo "::add-mask::$pw"
+          docker run --name gf-ci-pg --rm -d -e POSTGRES_USER=gfci -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=gfci -e POSTGRES_INITDB_ARGS="--encoding=UTF8" -p 127.0.0.1::5432 postgres:17
+          trap 'docker rm -f gf-ci-pg >/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if docker exec gf-ci-pg pg_isready -h 127.0.0.1 -U gfci -d gfci; then break; fi
+            sleep 1
+          done
+          port="$(docker port gf-ci-pg 5432/tcp | sed 's/.*://')"
+          export GPU_FABRIC_TEST_PG_DSN="postgresql://gfci:$pw@127.0.0.1:$port/gfci"
+          python3 -m venv /tmp/gf-ci-venv
+          /tmp/gf-ci-venv/bin/python -m pip install 'psycopg[binary]==3.3.11'
+          /tmp/gf-ci-venv/bin/python - <<'PY'
+          import os,psycopg
+          from psycopg.conninfo import make_conninfo
+          from pgstore import PGStore,DatabaseEncodingError
+          dsn=os.environ["GPU_FABRIC_TEST_PG_DSN"]
+          with psycopg.connect(dsn,autocommit=True) as con:
+              print("Real PG server/version/encoding:",con.info.server_version,con.info.parameter_status("server_encoding"))
+              con.execute("CREATE DATABASE gf_non_utf8 TEMPLATE template0 ENCODING 'SQL_ASCII' LC_COLLATE 'C' LC_CTYPE 'C'")
+          bad=make_conninfo(dsn,dbname="gf_non_utf8")
+          p=PGStore(bad)
+          try:p.execute("BEGIN IMMEDIATE")
+          except DatabaseEncodingError:print("Real SQL_ASCII rejected before application ledger operations")
+          else:raise AssertionError("SQL_ASCII accepted")
+          with psycopg.connect(bad,autocommit=True) as con:
+              assert con.execute("SELECT count(*) FROM pg_tables WHERE schemaname='public'").fetchone()[0]==0
+          PY
+          /tmp/gf-ci-venv/bin/python -m unittest discover -s tests -v

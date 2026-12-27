@@ -1,0 +1,12 @@
+{
+  "device_total_mib": 81920,
+  "reserve_mib": 16384,
+  "model_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "kv_bytes_per_token": 262144,
+  "max_context": 4096,
+  "tokenizer_subpath": ".",
+  "slices": [
+    {"id": "alpha-model", "tenant": "alpha", "memory_mib": 28672, "model_mib": 16384, "kv_mib": 8192, "workspace_mib": 4096, "max_units": 256, "max_jobs": 4},
+    {"id": "beta-model", "tenant": "beta", "memory_mib": 28672, "model_mib": 16384, "kv_mib": 8192, "workspace_mib": 4096, "max_units": 256, "max_jobs": 4}
+  ]
+}

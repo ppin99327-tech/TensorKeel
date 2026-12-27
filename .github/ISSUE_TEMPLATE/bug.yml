@@ -1,0 +1,16 @@
+name: Bug report
+description: Report a reproducible issue
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Version, environment, and reproduction steps
+      description: Distinguish real hardware from simulation; remove secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

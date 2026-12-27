@@ -1,0 +1,147 @@
+{
+  "scope": "local disposable Hub processes; HTTP/SQLite/POSIX/CPU reference math; GPUs and fault events synthetic; no physical hardware, GPU Worker process, PG or Kubernetes validation",
+  "scenarios": [
+    {
+      "slots": 1,
+      "synthetic_models": {
+        "A100 fixture": 1
+      },
+      "unique_initial_leases": 1,
+      "logical_incidents": 2,
+      "quarantined_union": 1,
+      "stale_receipts_rejected": 1,
+      "deterministic_retries": 1,
+      "degraded_retries": 0,
+      "fresh_sessions": 1,
+      "cpu_results": 1,
+      "cross_tenant_denials": 1,
+      "restarted_gateway_results": 1,
+      "local_elapsed_s": 0.563,
+      "passed": true
+    },
+    {
+      "slots": 2,
+      "synthetic_models": {
+        "A100 fixture": 1,
+        "H100 fixture": 1
+      },
+      "unique_initial_leases": 2,
+      "logical_incidents": 2,
+      "quarantined_union": 2,
+      "stale_receipts_rejected": 2,
+      "deterministic_retries": 2,
+      "degraded_retries": 0,
+      "fresh_sessions": 2,
+      "cpu_results": 2,
+      "cross_tenant_denials": 2,
+      "restarted_gateway_results": 2,
+      "local_elapsed_s": 0.506,
+      "passed": true
+    },
+    {
+      "slots": 8,
+      "synthetic_models": {
+        "A100 fixture": 2,
+        "H100 fixture": 2,
+        "L40S fixture": 2,
+        "L4 fixture": 2
+      },
+      "unique_initial_leases": 8,
+      "logical_incidents": 4,
+      "quarantined_union": 6,
+      "stale_receipts_rejected": 6,
+      "deterministic_retries": 6,
+      "degraded_retries": 6,
+      "fresh_sessions": 6,
+      "cpu_results": 8,
+      "cross_tenant_denials": 8,
+      "restarted_gateway_results": 8,
+      "local_elapsed_s": 0.825,
+      "passed": true
+    },
+    {
+      "slots": 16,
+      "synthetic_models": {
+        "A100 fixture": 4,
+        "H100 fixture": 4,
+        "L40S fixture": 4,
+        "L4 fixture": 4
+      },
+      "unique_initial_leases": 16,
+      "logical_incidents": 6,
+      "quarantined_union": 9,
+      "stale_receipts_rejected": 9,
+      "deterministic_retries": 9,
+      "degraded_retries": 9,
+      "fresh_sessions": 9,
+      "cpu_results": 16,
+      "cross_tenant_denials": 16,
+      "restarted_gateway_results": 16,
+      "local_elapsed_s": 0.83,
+      "passed": true
+    },
+    {
+      "slots": 32,
+      "synthetic_models": {
+        "A100 fixture": 8,
+        "H100 fixture": 8,
+        "L40S fixture": 8,
+        "L4 fixture": 8
+      },
+      "unique_initial_leases": 32,
+      "logical_incidents": 6,
+      "quarantined_union": 9,
+      "stale_receipts_rejected": 9,
+      "deterministic_retries": 9,
+      "degraded_retries": 9,
+      "fresh_sessions": 9,
+      "cpu_results": 32,
+      "cross_tenant_denials": 32,
+      "restarted_gateway_results": 32,
+      "local_elapsed_s": 1.109,
+      "passed": true
+    },
+    {
+      "slots": 64,
+      "synthetic_models": {
+        "A100 fixture": 16,
+        "H100 fixture": 16,
+        "L40S fixture": 16,
+        "L4 fixture": 16
+      },
+      "unique_initial_leases": 64,
+      "logical_incidents": 6,
+      "quarantined_union": 9,
+      "stale_receipts_rejected": 9,
+      "deterministic_retries": 9,
+      "degraded_retries": 9,
+      "fresh_sessions": 9,
+      "cpu_results": 64,
+      "cross_tenant_denials": 64,
+      "restarted_gateway_results": 64,
+      "local_elapsed_s": 1.682,
+      "passed": true
+    },
+    {
+      "slots": 128,
+      "synthetic_models": {
+        "A100 fixture": 32,
+        "H100 fixture": 32,
+        "L40S fixture": 32,
+        "L4 fixture": 32
+      },
+      "unique_initial_leases": 128,
+      "logical_incidents": 6,
+      "quarantined_union": 9,
+      "stale_receipts_rejected": 9,
+      "deterministic_retries": 9,
+      "degraded_retries": 9,
+      "fresh_sessions": 9,
+      "cpu_results": 128,
+      "cross_tenant_denials": 128,
+      "restarted_gateway_results": 128,
+      "local_elapsed_s": 3.187,
+      "passed": true
+    }
+  ]
+}

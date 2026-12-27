@@ -1,0 +1,41 @@
+# Signed Ubuntu 24.04 bootstrap; only the CA bundle is copied from the legacy
+# reviewed Python image. No Debian binaries or packages enter the final image.
+# All Python wheels remain byte-pinned and offline. Explicit bootstrap approval
+# and both preloaded, immutable image identities are required by gpu_image_lab.
+ARG BASE_IMAGE
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS ca-bootstrap
+FROM ${BASE_IMAGE} AS foundation
+USER 0
+COPY --from=ca-bootstrap /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+RUN --network=default printf '%s\n' 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://snapshot.ubuntu.com/ubuntu/20261226T000000Z/ noble main universe' 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://snapshot.ubuntu.com/ubuntu/20261226T000000Z/ noble-updates main universe' 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://snapshot.ubuntu.com/ubuntu/20261226T000000Z/ noble-security main universe' >/tmp/gf-ubuntu.list && \
+    apt-get -o Dir::Etc::sourcelist=/tmp/gf-ubuntu.list -o Dir::Etc::sourceparts=- -o Acquire::Retries=2 update && \
+    DEBIAN_FRONTEND=noninteractive apt-get -o Dir::Etc::sourcelist=/tmp/gf-ubuntu.list -o Dir::Etc::sourceparts=- -o Acquire::Retries=2 -y --with-new-pkgs upgrade && \
+    DEBIAN_FRONTEND=noninteractive apt-get -o Dir::Etc::sourcelist=/tmp/gf-ubuntu.list -o Dir::Etc::sourceparts=- -o Acquire::Retries=2 -y --no-install-recommends install python3 ca-certificates libgomp1 libstdc++6 && \
+    update-ca-certificates --fresh && apt-get clean && rm -rf /var/lib/apt/lists/*
+FROM foundation AS build
+USER 0
+RUN --network=default apt-get -o Dir::Etc::sourcelist=/tmp/gf-ubuntu.list -o Dir::Etc::sourceparts=- -o Acquire::Retries=2 update && \
+    DEBIAN_FRONTEND=noninteractive apt-get -o Dir::Etc::sourcelist=/tmp/gf-ubuntu.list -o Dir::Etc::sourceparts=- -o Acquire::Retries=2 -y --no-install-recommends install python3-venv && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/gf-ubuntu.list
+ENV PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1
+COPY requirements-build-pip.lock requirements-gpu-worker.lock /locks/
+RUN --network=none --mount=type=bind,source=wheelhouse,target=/wheelhouse,readonly \
+    python3 -m venv /opt/gf-python && \
+    /opt/gf-python/bin/python -m pip install --no-index --find-links=/wheelhouse --only-binary=:all: --no-deps --require-hashes -r /locks/requirements-build-pip.lock && \
+    /opt/gf-python/bin/python -m pip install --no-index --find-links=/wheelhouse --only-binary=:all: --no-deps --require-hashes -r /locks/requirements-gpu-worker.lock && \
+    /opt/gf-python/bin/python -m pip check
+FROM foundation AS runtime
+USER 0
+WORKDIR /app
+COPY --from=build /opt/gf-python /opt/gf-python
+COPY app/ /app/
+COPY expected-runtime.json /app/expected-runtime.json
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GPU_FABRIC_PG_ONLY=1 \
+    PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 \
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HOME=/tmp XDG_CACHE_HOME=/tmp
+LABEL org.opencontainers.image.title="TensorKeel CUDA Worker Ubuntu candidate" \
+      org.opencontainers.image.description="Project source Apache-2.0; installed components separately licensed"
+RUN --network=none rm -f /tmp/gf-ubuntu.list && chmod -R a+rX /opt/gf-python /app
+USER 10001:10001
+RUN --network=none /opt/gf-python/bin/python /app/gpu_runtime_check.py --spec /app/expected-runtime.json
+ENTRYPOINT ["/opt/gf-python/bin/python","/app/gpu_worker_entry.py"]

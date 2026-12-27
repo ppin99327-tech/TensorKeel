@@ -1,0 +1,59 @@
+{
+  "artifact_archive_sha256": "1f4d02c2b6cef9d9d077b9d9840b41002aea0efb388fdca727b70c08ff0f2da7",
+  "ignored_matches": 0,
+  "scan": {
+    "base_config": "sha256:9f9bbd20f1c148eb0f5aa85429e08175321545a740649516fe2e40edcfeb393e",
+    "base_image": "ghcr.io/ggml-org/llama.cpp@sha256:4370d077ddbb5aa356a80d20dba8c09a6bc5e133fb0920f8cd75dba645b11f63",
+    "blocking_matches": 0,
+    "commercial_approval": false,
+    "context_sha256": "5a03e4cc76d6e96cbfd8ab0af32ca9a2c1858d603eaa66b6175df7801cd578da",
+    "cyclonedx_image_id_matches": true,
+    "database": {
+      "age_hours": 23.816,
+      "built": "2026-12-26T06:18:44+00:00",
+      "schema": "v6.1.11"
+    },
+    "engine_started": false,
+    "engineering_scan_passed": true,
+    "evidence_sha256": {
+      "db.json": "b23c6748852453660b429c54f15a040aec8368e560803560e21c87e525c3b7a2",
+      "image-inspect.json": "ccf15d9e2d91ea3fb1af415e1bf2c48799e00086163bd28394e6b78ce00ce5c5",
+      "image.cdx.json": "0883ccf44227d137f215ca2df9bdace84593f27bfa931be92794eafb1b04926c",
+      "image.grype.json": "9ba33c94e6d9b6e035cc04dbd1a30337a1f4a26fe90dee9f1b903418d918ba50",
+      "image.syft.json": "cb4e82e375139a39e3c9c808a679456f90a1866aa51f2dc3d23817a7e14a2554",
+      "plan.json": "9154b3045e457e4caa5915d711a0790d5ffa796055180b99f1f0b60b29c1f510",
+      "preflight.json": "4e3c4f0a06f63a83f463c04e4665db955b83979ca77f156d5a26e97318e4271b",
+      "runtime-inventory.json": "cf7a29fd9bcd5bfafb7f038f47cadacc0ccf49a7f600e92a6ec66dceb02d83de"
+    },
+    "gpu_execution_verified": false,
+    "grype_database_matches": true,
+    "grype_image_id_matches": true,
+    "image_built": true,
+    "immutable_registry_manifest_verified": false,
+    "local_image_config_id": "sha256:8329c808abd28c00a72307b888efd74af8d17bccff0898eff69b102a8d2c49f9",
+    "model_execution": false,
+    "nonroot_probe_verified": true,
+    "os_packages": 421,
+    "packages": 423,
+    "python_packages": 2,
+    "scope": "PRIVATE_CPU_LLAMA_SECURITY_REPAIR",
+    "ubuntu_snapshot": "https://snapshot.ubuntu.com/ubuntu/20261226T000000Z/",
+    "vulnerability_matches_by_severity": {
+      "low": 48,
+      "medium": 3557,
+      "negligible": 14
+    }
+  },
+  "scope": "HISTORICAL_0.43_PRIVATE_CPU_OCI_SCAN_NO_MODEL_GPU_OR_FTO",
+  "selected_os_versions": {
+    "apt": "2.8.4ubuntu0.1",
+    "libapt-pkg6.0t64": "2.8.4ubuntu0.1",
+    "libssl3t64": "3.0.13-0ubuntu3.18",
+    "linux-libc-dev": null,
+    "openssl": "3.0.13-0ubuntu3.18",
+    "python3": "3.12.3-0ubuntu2.1"
+  },
+  "source_archive_sha256": "75dbaf27b21c2dc96aa4f7fc8ca612f62de67f9213cb088880350d793d558e08",
+  "source_tree_sha": "8286b81cc656b3d6f847bb80b251068466dd5aee",
+  "tested_workflow_scope": "one isolated hosted disposable CPU runner; source identical except workflow selection"
+}

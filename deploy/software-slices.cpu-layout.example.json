@@ -1,0 +1,10 @@
+{
+  "device_total_mib": 10,
+  "reserve_mib": 2,
+  "slices": [
+    {"id": "alpha-slice", "tenant": "alpha", "memory_mib": 2, "max_units": 8, "max_jobs": 1},
+    {"id": "beta-slice", "tenant": "beta", "memory_mib": 2, "max_units": 8, "max_jobs": 1},
+    {"id": "gamma-slice", "tenant": "gamma", "memory_mib": 2, "max_units": 8, "max_jobs": 1},
+    {"id": "delta-slice", "tenant": "delta", "memory_mib": 2, "max_units": 8, "max_jobs": 1}
+  ]
+}

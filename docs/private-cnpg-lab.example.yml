@@ -1,0 +1,51 @@
+name: Private three-node CNPG application HA acceptance
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: private-container-lab
+  cancel-in-progress: true
+jobs:
+  cnpg-ha:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Build candidate CPU HA image and create three-node Kind cluster
+        run: |
+          set -euo pipefail
+          docker info --format 'Docker server={{.ServerVersion}}'
+          free -h
+          df -h /
+          kind version
+          mkdir -p "$RUNNER_TEMP/gf-bin"
+          curl -fsSL --retry 2 -o "$RUNNER_TEMP/gf-bin/kubectl" https://dl.k8s.io/release/v1.34.3/bin/linux/amd64/kubectl
+          curl -fsSL --retry 2 -o "$RUNNER_TEMP/gf-bin/kubectl.sha256" https://dl.k8s.io/release/v1.34.3/bin/linux/amd64/kubectl.sha256
+          (cd "$RUNNER_TEMP/gf-bin"; echo "$(cat kubectl.sha256)  kubectl" | sha256sum -c -)
+          chmod +x "$RUNNER_TEMP/gf-bin/kubectl"
+          echo "$RUNNER_TEMP/gf-bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/gf-bin:$PATH"
+          kubectl version --client
+          docker build -f Dockerfile.ha --build-arg BASE_IMAGE=python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 -t gpu-fabric:ha-ci .
+          docker image inspect gpu-fabric:ha-ci --format 'image={{.Id}} bytes={{.Size}}'
+          kind create cluster --name gf-ha-ci --config ci_kind_ha.yaml --image kindest/node:v1.34.3@sha256:08497ee19eace7b4b5348db5c6a1591d7752b164530a36f855cb0f2bdcbadd48 --wait 180s
+          kind load docker-image gpu-fabric:ha-ci --name gf-ha-ci
+      - name: Three-replica CNPG and Hub actual failover
+        run: bash ci_cnpg_ha.sh
+      - name: Capture status (no Secrets)
+        if: always()
+        run: |
+          kubectl --context kind-gf-ha-ci get nodes -o wide || true
+          kubectl --context kind-gf-ha-ci -n gf-ha-ci get pods,clusters,pvc -o wide || true
+          kubectl --context kind-gf-ha-ci -n gf-ha-ci get events --sort-by=.metadata.creationTimestamp | tail -60 || true
+          kubectl --context kind-gf-ha-ci -n cnpg-system get pods -o wide || true
+          kubectl --context kind-gf-ha-ci -n gf-ha-ci logs -l app=gf-worker --all-containers=true --tail=50 --prefix=true || true
+          kubectl --context kind-gf-ha-ci -n gf-ha-ci logs -l app=gf-hub --all-containers=true --tail=50 --prefix=true || true
+      - name: Cleanup disposable cluster
+        if: always()
+        run: kind delete cluster --name gf-ha-ci

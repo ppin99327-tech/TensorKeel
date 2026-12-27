@@ -1,0 +1,1025 @@
+{
+  "scope": "CPU router simulation, synthetic service and fault assumptions, no GPU/model/network throughput",
+  "gpu_used": false,
+  "model_executed": false,
+  "pairs": [
+    {
+      "scenario": "heterogeneous",
+      "offered": 32,
+      "fixed_count_same_guard": {
+        "offered": 32,
+        "completed": 32,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 11,
+            "accepted": 11,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 11
+          },
+          "standard": {
+            "offered": 21,
+            "accepted": 21,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 19
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 2,
+          "standard": 6
+        },
+        "elapsed_ticks": 15,
+        "goodput_per_tick": 2.0,
+        "estimated_units_completed": 22336,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 4
+      },
+      "workload": {
+        "offered": 32,
+        "completed": 32,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 11,
+            "accepted": 11,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 11
+          },
+          "standard": {
+            "offered": 21,
+            "accepted": 21,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 21
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 2
+        },
+        "elapsed_ticks": 12,
+        "goodput_per_tick": 2.6666666666666665,
+        "estimated_units_completed": 22336,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 3
+      }
+    },
+    {
+      "scenario": "heterogeneous",
+      "offered": 96,
+      "fixed_count_same_guard": {
+        "offered": 96,
+        "completed": 96,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 32,
+            "accepted": 32,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 32
+          },
+          "standard": {
+            "offered": 64,
+            "accepted": 64,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 55
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 6
+        },
+        "elapsed_ticks": 37,
+        "goodput_per_tick": 2.3513513513513513,
+        "estimated_units_completed": 66688,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 4
+      },
+      "workload": {
+        "offered": 96,
+        "completed": 96,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 32,
+            "accepted": 32,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 32
+          },
+          "standard": {
+            "offered": 64,
+            "accepted": 64,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 64
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 2
+        },
+        "elapsed_ticks": 33,
+        "goodput_per_tick": 2.909090909090909,
+        "estimated_units_completed": 66688,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 3
+      }
+    },
+    {
+      "scenario": "heterogeneous",
+      "offered": 192,
+      "fixed_count_same_guard": {
+        "offered": 192,
+        "completed": 192,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 64,
+            "accepted": 64,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 64
+          },
+          "standard": {
+            "offered": 128,
+            "accepted": 128,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 108
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 6
+        },
+        "elapsed_ticks": 69,
+        "goodput_per_tick": 2.4927536231884058,
+        "estimated_units_completed": 133376,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 4
+      },
+      "workload": {
+        "offered": 192,
+        "completed": 192,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 64,
+            "accepted": 64,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 64
+          },
+          "standard": {
+            "offered": 128,
+            "accepted": 128,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 128
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 2
+        },
+        "elapsed_ticks": 65,
+        "goodput_per_tick": 2.953846153846154,
+        "estimated_units_completed": 133376,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 3
+      }
+    },
+    {
+      "scenario": "uniform",
+      "offered": 32,
+      "fixed_count_same_guard": {
+        "offered": 32,
+        "completed": 32,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 11,
+            "accepted": 11,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 11
+          },
+          "standard": {
+            "offered": 21,
+            "accepted": 21,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 21
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 2
+        },
+        "elapsed_ticks": 17,
+        "goodput_per_tick": 1.8823529411764706,
+        "estimated_units_completed": 22336,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 2
+      },
+      "workload": {
+        "offered": 32,
+        "completed": 32,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 11,
+            "accepted": 11,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 11
+          },
+          "standard": {
+            "offered": 21,
+            "accepted": 21,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 21
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 2
+        },
+        "elapsed_ticks": 17,
+        "goodput_per_tick": 1.8823529411764706,
+        "estimated_units_completed": 22336,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 2
+      }
+    },
+    {
+      "scenario": "uniform",
+      "offered": 96,
+      "fixed_count_same_guard": {
+        "offered": 96,
+        "completed": 96,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 32,
+            "accepted": 32,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 32
+          },
+          "standard": {
+            "offered": 64,
+            "accepted": 64,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 64
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 2
+        },
+        "elapsed_ticks": 49,
+        "goodput_per_tick": 1.9591836734693877,
+        "estimated_units_completed": 66688,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 2
+      },
+      "workload": {
+        "offered": 96,
+        "completed": 96,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 32,
+            "accepted": 32,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 32
+          },
+          "standard": {
+            "offered": 64,
+            "accepted": 64,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 64
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 2
+        },
+        "elapsed_ticks": 49,
+        "goodput_per_tick": 1.9591836734693877,
+        "estimated_units_completed": 66688,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 2
+      }
+    },
+    {
+      "scenario": "uniform",
+      "offered": 192,
+      "fixed_count_same_guard": {
+        "offered": 192,
+        "completed": 192,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 64,
+            "accepted": 64,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 64
+          },
+          "standard": {
+            "offered": 128,
+            "accepted": 128,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 128
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 2
+        },
+        "elapsed_ticks": 97,
+        "goodput_per_tick": 1.9793814432989691,
+        "estimated_units_completed": 133376,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 2
+      },
+      "workload": {
+        "offered": 192,
+        "completed": 192,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 64,
+            "accepted": 64,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 64
+          },
+          "standard": {
+            "offered": 128,
+            "accepted": 128,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 128
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 2
+        },
+        "elapsed_ticks": 97,
+        "goodput_per_tick": 1.9793814432989691,
+        "estimated_units_completed": 133376,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 2
+      }
+    },
+    {
+      "scenario": "saturated",
+      "offered": 32,
+      "fixed_count_same_guard": {
+        "offered": 32,
+        "completed": 23,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 11,
+            "accepted": 10,
+            "rejected": 1,
+            "uncertain": 0,
+            "good": 10
+          },
+          "standard": {
+            "offered": 21,
+            "accepted": 13,
+            "rejected": 8,
+            "uncertain": 0,
+            "good": 13
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 9
+        },
+        "completion_p95_ticks": {
+          "priority": 2,
+          "standard": 4
+        },
+        "elapsed_ticks": 5,
+        "goodput_per_tick": 4.6,
+        "estimated_units_completed": 11824,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 7
+      },
+      "workload": {
+        "offered": 32,
+        "completed": 23,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 11,
+            "accepted": 10,
+            "rejected": 1,
+            "uncertain": 0,
+            "good": 10
+          },
+          "standard": {
+            "offered": 21,
+            "accepted": 13,
+            "rejected": 8,
+            "uncertain": 0,
+            "good": 13
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 9
+        },
+        "completion_p95_ticks": {
+          "priority": 2,
+          "standard": 4
+        },
+        "elapsed_ticks": 5,
+        "goodput_per_tick": 4.6,
+        "estimated_units_completed": 11824,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 8
+      }
+    },
+    {
+      "scenario": "saturated",
+      "offered": 96,
+      "fixed_count_same_guard": {
+        "offered": 96,
+        "completed": 59,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 32,
+            "accepted": 25,
+            "rejected": 7,
+            "uncertain": 0,
+            "good": 25
+          },
+          "standard": {
+            "offered": 64,
+            "accepted": 34,
+            "rejected": 30,
+            "uncertain": 0,
+            "good": 34
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 37
+        },
+        "completion_p95_ticks": {
+          "priority": 2,
+          "standard": 4
+        },
+        "elapsed_ticks": 10,
+        "goodput_per_tick": 5.9,
+        "estimated_units_completed": 27632,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 7
+      },
+      "workload": {
+        "offered": 96,
+        "completed": 63,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 32,
+            "accepted": 29,
+            "rejected": 3,
+            "uncertain": 0,
+            "good": 29
+          },
+          "standard": {
+            "offered": 64,
+            "accepted": 34,
+            "rejected": 30,
+            "uncertain": 0,
+            "good": 34
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 33
+        },
+        "completion_p95_ticks": {
+          "priority": 2,
+          "standard": 3
+        },
+        "elapsed_ticks": 10,
+        "goodput_per_tick": 6.3,
+        "estimated_units_completed": 28224,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 8
+      }
+    },
+    {
+      "scenario": "saturated",
+      "offered": 192,
+      "fixed_count_same_guard": {
+        "offered": 192,
+        "completed": 118,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 64,
+            "accepted": 51,
+            "rejected": 13,
+            "uncertain": 0,
+            "good": 51
+          },
+          "standard": {
+            "offered": 128,
+            "accepted": 67,
+            "rejected": 61,
+            "uncertain": 0,
+            "good": 67
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 74
+        },
+        "completion_p95_ticks": {
+          "priority": 2,
+          "standard": 4
+        },
+        "elapsed_ticks": 18,
+        "goodput_per_tick": 6.555555555555555,
+        "estimated_units_completed": 54464,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 8
+      },
+      "workload": {
+        "offered": 192,
+        "completed": 127,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 64,
+            "accepted": 61,
+            "rejected": 3,
+            "uncertain": 0,
+            "good": 61
+          },
+          "standard": {
+            "offered": 128,
+            "accepted": 66,
+            "rejected": 62,
+            "uncertain": 0,
+            "good": 66
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 65
+        },
+        "completion_p95_ticks": {
+          "priority": 2,
+          "standard": 3
+        },
+        "elapsed_ticks": 18,
+        "goodput_per_tick": 7.055555555555555,
+        "estimated_units_completed": 54976,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 8
+      }
+    },
+    {
+      "scenario": "rack_failure",
+      "offered": 32,
+      "fixed_count_same_guard": {
+        "offered": 32,
+        "completed": 28,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 11,
+            "accepted": 11,
+            "rejected": 0,
+            "uncertain": 1,
+            "good": 10
+          },
+          "standard": {
+            "offered": 21,
+            "accepted": 21,
+            "rejected": 0,
+            "uncertain": 3,
+            "good": 18
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 3
+        },
+        "elapsed_ticks": 8,
+        "goodput_per_tick": 3.5,
+        "estimated_units_completed": 18904,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 4
+      },
+      "workload": {
+        "offered": 32,
+        "completed": 29,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 11,
+            "accepted": 11,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 11
+          },
+          "standard": {
+            "offered": 21,
+            "accepted": 21,
+            "rejected": 0,
+            "uncertain": 3,
+            "good": 18
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 3
+        },
+        "elapsed_ticks": 8,
+        "goodput_per_tick": 3.625,
+        "estimated_units_completed": 17552,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 4
+      }
+    },
+    {
+      "scenario": "rack_failure",
+      "offered": 96,
+      "fixed_count_same_guard": {
+        "offered": 96,
+        "completed": 68,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 32,
+            "accepted": 22,
+            "rejected": 10,
+            "uncertain": 1,
+            "good": 21
+          },
+          "standard": {
+            "offered": 64,
+            "accepted": 50,
+            "rejected": 14,
+            "uncertain": 3,
+            "good": 47
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 24
+        },
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 3
+        },
+        "elapsed_ticks": 26,
+        "goodput_per_tick": 2.6153846153846154,
+        "estimated_units_completed": 51264,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 4
+      },
+      "workload": {
+        "offered": 96,
+        "completed": 69,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 32,
+            "accepted": 22,
+            "rejected": 10,
+            "uncertain": 0,
+            "good": 22
+          },
+          "standard": {
+            "offered": 64,
+            "accepted": 50,
+            "rejected": 14,
+            "uncertain": 3,
+            "good": 47
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 24
+        },
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 3
+        },
+        "elapsed_ticks": 26,
+        "goodput_per_tick": 2.6538461538461537,
+        "estimated_units_completed": 49912,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 4
+      }
+    },
+    {
+      "scenario": "rack_failure",
+      "offered": 192,
+      "fixed_count_same_guard": {
+        "offered": 192,
+        "completed": 124,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 64,
+            "accepted": 38,
+            "rejected": 26,
+            "uncertain": 1,
+            "good": 37
+          },
+          "standard": {
+            "offered": 128,
+            "accepted": 90,
+            "rejected": 38,
+            "uncertain": 3,
+            "good": 87
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 64
+        },
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 3
+        },
+        "elapsed_ticks": 50,
+        "goodput_per_tick": 2.48,
+        "estimated_units_completed": 98432,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 4
+      },
+      "workload": {
+        "offered": 192,
+        "completed": 125,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 64,
+            "accepted": 38,
+            "rejected": 26,
+            "uncertain": 0,
+            "good": 38
+          },
+          "standard": {
+            "offered": 128,
+            "accepted": 90,
+            "rejected": 38,
+            "uncertain": 3,
+            "good": 87
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 64
+        },
+        "completion_p95_ticks": {
+          "priority": 1,
+          "standard": 3
+        },
+        "elapsed_ticks": 50,
+        "goodput_per_tick": 2.5,
+        "estimated_units_completed": 97080,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 4
+      }
+    },
+    {
+      "scenario": "unexpected_slowdown",
+      "offered": 32,
+      "fixed_count_same_guard": {
+        "offered": 32,
+        "completed": 32,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 11,
+            "accepted": 11,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 11
+          },
+          "standard": {
+            "offered": 21,
+            "accepted": 21,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 18
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 2,
+          "standard": 18
+        },
+        "elapsed_ticks": 27,
+        "goodput_per_tick": 1.0740740740740742,
+        "estimated_units_completed": 22336,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 5
+      },
+      "workload": {
+        "offered": 32,
+        "completed": 32,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 11,
+            "accepted": 11,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 9
+          },
+          "standard": {
+            "offered": 21,
+            "accepted": 21,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 16
+          }
+        },
+        "rejection_reasons": {},
+        "completion_p95_ticks": {
+          "priority": 6,
+          "standard": 14
+        },
+        "elapsed_ticks": 25,
+        "goodput_per_tick": 1.0,
+        "estimated_units_completed": 22336,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 6
+      }
+    },
+    {
+      "scenario": "unexpected_slowdown",
+      "offered": 96,
+      "fixed_count_same_guard": {
+        "offered": 96,
+        "completed": 88,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 32,
+            "accepted": 32,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 30
+          },
+          "standard": {
+            "offered": 64,
+            "accepted": 56,
+            "rejected": 8,
+            "uncertain": 0,
+            "good": 38
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 8
+        },
+        "completion_p95_ticks": {
+          "priority": 6,
+          "standard": 18
+        },
+        "elapsed_ticks": 49,
+        "goodput_per_tick": 1.3877551020408163,
+        "estimated_units_completed": 60864,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 8
+      },
+      "workload": {
+        "offered": 96,
+        "completed": 90,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 32,
+            "accepted": 32,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 19
+          },
+          "standard": {
+            "offered": 64,
+            "accepted": 58,
+            "rejected": 6,
+            "uncertain": 0,
+            "good": 41
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 6
+        },
+        "completion_p95_ticks": {
+          "priority": 6,
+          "standard": 14
+        },
+        "elapsed_ticks": 43,
+        "goodput_per_tick": 1.3953488372093024,
+        "estimated_units_completed": 57920,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 8
+      }
+    },
+    {
+      "scenario": "unexpected_slowdown",
+      "offered": 192,
+      "fixed_count_same_guard": {
+        "offered": 192,
+        "completed": 166,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 64,
+            "accepted": 64,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 60
+          },
+          "standard": {
+            "offered": 128,
+            "accepted": 102,
+            "rejected": 26,
+            "uncertain": 0,
+            "good": 63
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 26
+        },
+        "completion_p95_ticks": {
+          "priority": 6,
+          "standard": 18
+        },
+        "elapsed_ticks": 77,
+        "goodput_per_tick": 1.5974025974025974,
+        "estimated_units_completed": 118128,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 8
+      },
+      "workload": {
+        "offered": 192,
+        "completed": 178,
+        "unfinished": 0,
+        "counts": {
+          "priority": {
+            "offered": 64,
+            "accepted": 64,
+            "rejected": 0,
+            "uncertain": 0,
+            "good": 35
+          },
+          "standard": {
+            "offered": 128,
+            "accepted": 114,
+            "rejected": 14,
+            "uncertain": 0,
+            "good": 74
+          }
+        },
+        "rejection_reasons": {
+          "replica_capacity_exhausted": 14
+        },
+        "completion_p95_ticks": {
+          "priority": 6,
+          "standard": 14
+        },
+        "elapsed_ticks": 79,
+        "goodput_per_tick": 1.379746835443038,
+        "estimated_units_completed": 113984,
+        "estimated_headroom_violations": 0,
+        "peak_active_fault_domain": 8
+      }
+    }
+  ]
+}

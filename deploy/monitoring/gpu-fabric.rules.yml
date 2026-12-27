@@ -1,0 +1,181 @@
+groups:
+  - name: gpu-fabric-cluster
+    rules:
+      - record: gpu_fabric:cluster_queued_jobs
+        expr: >-
+          max by (cluster) (gpu_fabric_queued_jobs{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_running_jobs
+        expr: >-
+          max by (cluster) (gpu_fabric_running_jobs{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_oldest_queued_seconds
+        expr: >-
+          max by (cluster) (gpu_fabric_oldest_queued_seconds{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_configured_workers
+        expr: >-
+          max by (cluster) (gpu_fabric_configured_workers{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_online_workers
+        expr: >-
+          max by (cluster) (gpu_fabric_online_workers{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_available_workers
+        expr: >-
+          max by (cluster) (gpu_fabric_available_workers{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_quarantined_workers
+        expr: >-
+          max by (cluster) (gpu_fabric_quarantined_workers{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_drained_workers
+        expr: >-
+          max by (cluster) (gpu_fabric_drained_workers{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_critical_faults
+        expr: >-
+          max by (cluster) (gpu_fabric_critical_faults{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_warning_faults
+        expr: >-
+          max by (cluster) (gpu_fabric_warning_faults{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_lost_jobs_last_15m
+        expr: >-
+          max by (cluster) (gpu_fabric_lost_jobs_last_15m{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_overdue_active_jobs
+        expr: >-
+          max by (cluster) (gpu_fabric_overdue_active_jobs{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_failed_jobs_last_15m
+        expr: >-
+          max by (cluster) (gpu_fabric_failed_jobs_last_15m{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - record: gpu_fabric:cluster_expired_jobs_last_15m
+        expr: >-
+          max by (cluster) (gpu_fabric_expired_jobs_last_15m{job="gpu-fabric"} and on (job,instance,cluster) (up{job="gpu-fabric"} == 1))
+      - alert: GpuFabricHubDown
+        expr: >-
+          up{job="gpu-fabric"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Hub scrape failed; check readiness, TLS and metrics credential.
+      - alert: GpuFabricClusterUnobserved
+        expr: >-
+          max by (cluster) (up{job="gpu-fabric"}) == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: All configured Hub scrapes failed; do not treat missing capacity as zero.
+      - alert: GpuFabricTargetsMissing
+        expr: >-
+          absent(up{job="gpu-fabric"})
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: No configured Hub target is visible; check monitoring discovery.
+      - alert: GpuFabricCriticalFault
+        expr: >-
+          gpu_fabric:cluster_critical_faults > 0
+        for: 0s
+        labels:
+          severity: critical
+        annotations:
+          summary: Open critical incident; inspect fault list and fence affected hardware.
+      - alert: GpuFabricWarningFault
+        expr: >-
+          gpu_fabric:cluster_warning_faults > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Open hardware warning; investigate affected failure domain.
+      - alert: GpuFabricQuarantined
+        expr: >-
+          gpu_fabric:cluster_quarantined_workers > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Worker quarantined; verify old process stopped before recovery.
+      - alert: GpuFabricCapacityLoss
+        expr: >-
+          gpu_fabric:cluster_online_workers < gpu_fabric:cluster_configured_workers
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Online capacity below configured slots; inspect maintenance and worker state.
+      - alert: GpuFabricQueueStall
+        expr: >-
+          (gpu_fabric:cluster_queued_jobs > 0) and on (cluster) (gpu_fabric:cluster_available_workers == 0) and on (cluster) (gpu_fabric:cluster_oldest_queued_seconds > 30)
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: Queued work is waiting without a dispatchable slot; inspect capacity and SLA.
+      - alert: GpuFabricOverdueJobs
+        expr: >-
+          gpu_fabric:cluster_overdue_active_jobs > 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: Active jobs exceed configured completion targets; review SLA.
+      - alert: GpuFabricUnknownJobs
+        expr: >-
+          gpu_fabric:cluster_lost_jobs_last_15m > 0
+        for: 0s
+        labels:
+          severity: critical
+        annotations:
+          summary: Recently lost work has unknown execution outcome; reconcile before replay.
+      - alert: GpuFabricPgAmbiguousCommit
+        expr: >-
+          sum by (cluster) (increase(gpu_fabric_pg_ambiguous_commits_total{job="gpu-fabric"}[5m])) > 0
+        for: 0s
+        labels:
+          severity: critical
+        annotations:
+          summary: Ambiguous database commit observed; reconcile request idempotency.
+      - alert: GpuFabricIngressPressure
+        expr: >-
+          sum by (cluster) (increase(gpu_fabric_ingress_connection_rejected_total{job="gpu-fabric"}[5m])) > 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Connection admission rejecting traffic; inspect load and client retry behavior.
+      - alert: GpuFabricQueueExpiry
+        expr: >-
+          gpu_fabric:cluster_expired_jobs_last_15m > 0
+        for: 0s
+        labels:
+          severity: warning
+        annotations:
+          summary: Queued requests expired; inspect admission policy and dispatch capacity.
+      - alert: GpuFabricJobFailures
+        expr: >-
+          gpu_fabric:cluster_failed_jobs_last_15m > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Recent job failures exceed example threshold; investigate backend and model errors.
+      - alert: GpuFabricMetricsIncomplete
+        expr: >-
+          (up{job="gpu-fabric"} == 1) unless on (job,instance,cluster) gpu_fabric_configured_workers{job="gpu-fabric"}
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Hub scrape succeeds but lacks the 0.32 metric contract; verify rollout and endpoint version.
+      - alert: GpuFabricIdentityProviderUnavailable
+        expr: >-
+          sum by (cluster) (increase(gpu_fabric_identity_decisions_total{job="gpu-fabric",outcome=~"unavailable|busy"}[5m])) > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: External identity requests failing or saturated; inspect IdP health and protected egress.
+      - alert: GpuFabricIdentityDeniedSpike
+        expr: >-
+          sum by (cluster) (increase(gpu_fabric_identity_decisions_total{job="gpu-fabric",outcome=~"claims|inactive|unmapped|forbidden|credential_conflict|expired_admission"}[5m])) > 20
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: External identity denials are elevated; review protected identity audit logs and IdP policy.

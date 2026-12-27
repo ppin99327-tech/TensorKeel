@@ -1,0 +1,23 @@
+{
+  "schema": "tensorkeel-commercial-review-v2",
+  "template_only": true,
+  "product": "TensorKeel-1.0.0-rc2",
+  "review_id": "REPLACE_WITH_APPROVED_REVIEW_ID",
+  "reviewer": "REPLACE_WITH_AUTHORIZED_REVIEWER",
+  "markets": [],
+  "expires_at": 0,
+  "distribution_review": {
+    "reference": "REPLACE_WITH_DOCUMENT_REFERENCE",
+    "expires_at": 0
+  },
+  "hub_image": "REPLACE_WITH_IMMUTABLE_IMAGE_REFERENCE",
+  "worker_image": "REPLACE_WITH_IMMUTABLE_IMAGE_REFERENCE",
+  "hub_sbom_sha256": "REPLACE_WITH_FULL_IMAGE_SBOM_SHA256",
+  "worker_sbom_sha256": "REPLACE_WITH_FULL_IMAGE_SBOM_SHA256",
+  "devices": {},
+  "profiles": {},
+  "features": {},
+  "component_approvals": {},
+  "auxiliary_images": {},
+  "market_fto_reviews": {}
+}

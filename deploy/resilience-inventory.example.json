@@ -1,0 +1,117 @@
+{
+  "revision": "synthetic-v1",
+  "slots": [
+    {
+      "gpu_id": "GPU-0",
+      "node": "n0",
+      "rack": "r0",
+      "power_domain": "p0",
+      "network_domain": "net0",
+      "site": "site-a",
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "state": "ready"
+    },
+    {
+      "gpu_id": "GPU-1",
+      "node": "n0",
+      "rack": "r0",
+      "power_domain": "p0",
+      "network_domain": "net0",
+      "site": "site-a",
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "state": "ready"
+    },
+    {
+      "gpu_id": "GPU-2",
+      "node": "n1",
+      "rack": "r0",
+      "power_domain": "p0",
+      "network_domain": "net0",
+      "site": "site-a",
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "state": "ready"
+    },
+    {
+      "gpu_id": "GPU-3",
+      "node": "n1",
+      "rack": "r0",
+      "power_domain": "p0",
+      "network_domain": "net0",
+      "site": "site-a",
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "state": "ready"
+    },
+    {
+      "gpu_id": "GPU-4",
+      "node": "n2",
+      "rack": "r1",
+      "power_domain": "p1",
+      "network_domain": "net1",
+      "site": "site-a",
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "state": "ready"
+    },
+    {
+      "gpu_id": "GPU-5",
+      "node": "n2",
+      "rack": "r1",
+      "power_domain": "p1",
+      "network_domain": "net1",
+      "site": "site-a",
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "state": "ready"
+    },
+    {
+      "gpu_id": "GPU-6",
+      "node": "n3",
+      "rack": "r1",
+      "power_domain": "p1",
+      "network_domain": "net1",
+      "site": "site-a",
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "state": "ready"
+    },
+    {
+      "gpu_id": "GPU-7",
+      "node": "n3",
+      "rack": "r1",
+      "power_domain": "p1",
+      "network_domain": "net1",
+      "site": "site-a",
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "state": "ready"
+    }
+  ],
+  "workloads": [
+    {
+      "id": "j0",
+      "gpu_id": "GPU-0",
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "restartable": true
+    },
+    {
+      "id": "j1",
+      "gpu_id": "GPU-1",
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "restartable": true
+    }
+  ],
+  "reservations": [
+    {
+      "profile": "inference",
+      "trust_domain": "alpha",
+      "min_free": 1,
+      "min_ready": 3
+    }
+  ]
+}

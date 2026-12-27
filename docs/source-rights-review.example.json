@@ -1,0 +1,64 @@
+{
+  "schema": "tensorkeel-source-rights-review-v1",
+  "scope": "source-only-technology-preview",
+  "version": "1.0.0-rc2",
+  "source_sha256": "",
+  "review_id": "",
+  "template_only": true,
+  "boundary": {
+    "nvidia_only": true,
+    "application_layer_logical_sharing": true,
+    "hami_code_or_technique": false,
+    "mps": false,
+    "mig": false,
+    "cuda_interception": false,
+    "hard_vram_isolation_claim": false,
+    "runtime_images_or_model_weights": false
+  },
+  "reviews": {
+    "source_ownership": {
+      "reference": "",
+      "reviewer": "",
+      "reviewed_at": 0,
+      "expires_at": 0,
+      "decision": "pending"
+    },
+    "third_party_notices": {
+      "reference": "",
+      "reviewer": "",
+      "reviewed_at": 0,
+      "expires_at": 0,
+      "decision": "pending"
+    },
+    "architecture_boundary": {
+      "reference": "",
+      "reviewer": "",
+      "reviewed_at": 0,
+      "expires_at": 0,
+      "decision": "pending"
+    },
+    "maintainer_publication_approval": {
+      "reference": "",
+      "reviewer": "",
+      "reviewed_at": 0,
+      "expires_at": 0,
+      "decision": "pending"
+    }
+  },
+  "market_fto_reviews": {
+    "JP": {
+      "reference": "",
+      "reviewer": "",
+      "reviewed_at": 0,
+      "expires_at": 0,
+      "decision": "pending"
+    },
+    "CN": {
+      "reference": "",
+      "reviewer": "",
+      "reviewed_at": 0,
+      "expires_at": 0,
+      "decision": "pending"
+    }
+  }
+}

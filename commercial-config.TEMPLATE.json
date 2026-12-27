@@ -1,0 +1,19 @@
+{
+  "simulation_only": true,
+  "license_policy": {
+    "mode": "commercial",
+    "market": "REPLACE_WITH_MARKET",
+    "review_secret": "approved-review",
+    "evidence_claim": "approved-evidence-rox",
+    "hub_image": "REPLACE_WITH_IMMUTABLE_IMAGE_REFERENCE",
+    "worker_image": "REPLACE_WITH_IMMUTABLE_IMAGE_REFERENCE",
+    "manifest_path": "/compliance/review.json",
+    "signature_path": "/compliance/review.sig",
+    "public_key_path": "/compliance/reviewer.pem",
+    "public_key_sha256": "REPLACE_WITH_APPROVED_PUBLIC_KEY_PIN",
+    "hub_sbom_path": "/compliance-evidence/hub.json",
+    "worker_sbom_path": "/compliance-evidence/worker.json",
+    "tls_secret": "REPLACE_WITH_HUB_TLS_SECRET",
+    "worker_ca_secret": "REPLACE_WITH_CA_ONLY_SECRET"
+  }
+}

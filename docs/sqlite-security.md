@@ -1,0 +1,9 @@
+# SQLite trusted ledger defense (0.28)
+
+SQLite is for local development, single-Hub SQLite operation, and explicit offline migration/restore. The recommended enterprise backend remains PostgreSQL.
+
+- Static, shared Hub and Broker DDL now drives an exact SQLite catalog allowlist including automatic indexes. No virtual tables, triggers, views, unknown tables/indexes, or modified SQL definitions are accepted. An empty database may bootstrap; an otherwise complete existing database may regenerate missing explicit indexes; missing tables or autoindexes fail closed. This is a version-specific schema policy, not a general database importer.
+- On each runtime/backup/migration connection, set and verify `trusted_schema=OFF` before reading stored schema. Python builds exposing SQLITE_DBCONFIG_DEFENSIVE enable and verify it; no extension loading, no application authorization for virtual tables, views, triggers, attach/detach, or unsafe PRAGMAs. Read-only archive validation precedes integrity checks and storage actions.
+- A matching SHA-256 manifest is **not an authenticity signature**. Do not open SQLite files from unknown or tenant-controlled sources. An attacker who can replace local files or exploit database parsing still presents risk. Store backups on a protected filesystem, authenticate provenance out-of-band and restrict writer access. Integrity checks do not prove safety.
+- 0.27 Alpine scan retains two High SQLite FTS5 findings (CVE-2026-154739/154740). This change reduces application's exposed surface; it does not patch SQLite or remove scanner findings. No exception or commercial security clearance is implied.
+- Tested with actual SQLite 3.55.0, new/old legitimate ledgers, tampered schema rejection, runtime SQL restrictions and rehashed backup rejection. Actual Alpine candidate with SQLite 3.54.1-r1 needs the next hosted smoke/rolling gate.

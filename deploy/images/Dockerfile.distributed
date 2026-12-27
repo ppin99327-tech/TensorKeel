@@ -1,0 +1,18 @@
+# Build only from operator-reviewed immutable local CUDA/NCCL/Torch base.
+# No model weights, package installation or GPU execution during build.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG BASE_IMAGE
+ARG TORCH_VERSION
+ARG CONTEXT_SHA256
+LABEL gpu-fabric.context-sha256="${CONTEXT_SHA256}"
+USER 0
+WORKDIR /app
+# Do not overwrite a base image's upstream license/notice material.
+RUN --network=none mkdir -p /app/gf-upstream-notices && for n in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do if [ -f "/app/$n" ]; then cp -p "/app/$n" "/app/gf-upstream-notices/$n"; fi; done
+COPY distributed_runtime.py rdma_fabric.py rdma_link_test.py LICENSE NOTICE THIRD_PARTY_NOTICES.md /app/
+RUN --network=none python3 -c 'import importlib.metadata as m, os, re, sys; assert re.fullmatch(r".+@sha256:[a-f0-9]{64}",sys.argv[1]); assert m.version("torch")==sys.argv[2]' "${BASE_IMAGE}" "${TORCH_VERSION}"
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HOME=/tmp
+HEALTHCHECK NONE
+USER 1000:1000
+ENTRYPOINT ["python3","/app/distributed_runtime.py"]

@@ -1,0 +1,44 @@
+{
+  "schema": "gf-serving-plane-v1",
+  "router": {
+    "replicas": {
+      "reviewed-a": {
+        "engine": "vllm",
+        "endpoint": "https://engine-example.serving.svc:8443",
+        "connect_ip": "10.96.0.101",
+        "model": "chat-model",
+        "upstream_model": "chat-model",
+        "capabilities": [
+          "chat",
+          "completion"
+        ],
+        "max_inflight": 4,
+        "max_context": 4096,
+        "ca_file": "/run/gf-serving/ca.pem",
+        "token_env": "REVIEWED_ENGINE_TOKEN",
+        "tenant": "research"
+      }
+    },
+    "prefix_affinity": false
+  },
+  "tenant_policies": {
+    "research": {
+      "models": [
+        "chat-model"
+      ],
+      "daily_tokens": 1000000,
+      "minute_requests": 60,
+      "max_inflight": 4,
+      "daily_requests": 1000
+    }
+  },
+  "model_limits": {
+    "chat-model": {
+      "context_tokens": 4096,
+      "max_output_tokens": 1024,
+      "max_input_bytes": 65536,
+      "max_batch": 32,
+      "max_inflight": 4
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Upstream vLLM image supplied as reviewed immutable repository@manifest digest.
+# No package install, model weights, download, or model execution at build time.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+USER 0
+WORKDIR /app
+COPY app/ /app/
+COPY expected-runtime.json /app/expected-runtime.json
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GPU_FABRIC_PG_ONLY=1 \
+    PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 \
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HOME=/tmp XDG_CACHE_HOME=/tmp
+LABEL org.opencontainers.image.title="GPU Fabric vLLM Worker candidate" \
+      org.opencontainers.image.description="Project source Apache-2.0; upstream runtime and models separately licensed"
+RUN --network=none python3 -m pip check && python3 /app/gpu_runtime_check.py --spec /app/expected-runtime.json
+USER 10001:10001
+ENTRYPOINT ["python3","/app/gpu_worker_entry.py"]

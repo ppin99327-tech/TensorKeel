@@ -1,0 +1,22 @@
+{
+  "device_total_mib": 81920,
+  "reserve_mib": 16384,
+  "models": {
+    "model-a": {
+      "model_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kv_bytes_per_token": 262144,
+      "max_context": 4096,
+      "tokenizer_subpath": "."
+    },
+    "model-b": {
+      "model_manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "kv_bytes_per_token": 131072,
+      "max_context": 8192,
+      "tokenizer_subpath": "tokenizer"
+    }
+  },
+  "slices": [
+    {"id": "alpha-model", "tenant": "alpha", "profile": "model-a", "memory_mib": 28672, "model_mib": 16384, "kv_mib": 8192, "workspace_mib": 4096, "max_units": 256, "max_jobs": 4},
+    {"id": "beta-model", "tenant": "beta", "profile": "model-b", "memory_mib": 28672, "model_mib": 12288, "kv_mib": 10240, "workspace_mib": 4096, "max_units": 256, "max_jobs": 4}
+  ]
+}

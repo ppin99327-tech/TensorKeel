@@ -1,0 +1,77 @@
+{
+  "scope": "REAL_CUDA_WORKER_LOOPBACK_PG_SINGLE_SERVER",
+  "not_validated": "in-flight GPU/physical hardware fault, Kubernetes, multi-card, vLLM, production SLO or FTO",
+  "source_manifest_sha256": "28ae72f19b84c5f3c02c69faadaf65dc15cf97e11d923a46a24e241860fa2787",
+  "device": {
+    "source": "worker-reported nvidia-smi",
+    "model": "NVIDIA A100 80GB PCIe",
+    "driver": "570.195.03",
+    "mig": "Disabled",
+    "total_mib": 81920,
+    "free_mib": 81154,
+    "temperature_c": 37,
+    "util_pct": 0
+  },
+  "database": "postgres",
+  "checks": [
+    {
+      "name": "actual_hub_TLS_and_database_backend",
+      "passed": true,
+      "observation": "postgres"
+    },
+    {
+      "name": "untrusted_TLS_rejected",
+      "passed": true,
+      "observation": null
+    },
+    {
+      "name": "real_role_boundaries",
+      "passed": true,
+      "observation": null
+    },
+    {
+      "name": "real_worker_registered_and_ready",
+      "passed": true,
+      "observation": "CUDA actual inventory match"
+    },
+    {
+      "name": "tenant_quota_idempotency_isolation_and_three_results",
+      "passed": true,
+      "observation": null
+    },
+    {
+      "name": "exact_worker_completion_counts",
+      "passed": true,
+      "observation": null
+    },
+    {
+      "name": "between_jobs_abrupt_worker_loss_observed_offline",
+      "passed": true,
+      "observation": 19.991
+    },
+    {
+      "name": "new_session_and_old_session_rejected",
+      "passed": true,
+      "observation": null
+    },
+    {
+      "name": "preserved_receipts_and_new_job_after_worker_loss",
+      "passed": true,
+      "observation": null
+    },
+    {
+      "name": "coordinated_hub_restart_durable_receipt_and_new_job",
+      "passed": true,
+      "observation": null
+    },
+    {
+      "name": "five_results_exact_durable_completion_delta",
+      "passed": true,
+      "observation": 5
+    }
+  ],
+  "passed": 11,
+  "elapsed_seconds": 36.21,
+  "evidence_scope": "sanitized projection of measured run; no hardware UUID/account/endpoint",
+  "original_result_sha256": "0d2635c897a18c60c2ef8b8484f0d81f3f8e52b3a89854e54247ae905c276fb4"
+}

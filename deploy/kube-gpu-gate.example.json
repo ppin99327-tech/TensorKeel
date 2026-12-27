@@ -1,0 +1,19 @@
+{
+  "namespace": "gf-lab",
+  "plugin": {
+    "namespace": "kube-system",
+    "daemonset": "nvdp",
+    "container": "nvidia-device-plugin",
+    "image": "registry.example/nvidia-device-plugin@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "workers": [
+    {
+      "id": "worker-a",
+      "pod": "worker-a-replace-with-actual-name",
+      "container": "worker",
+      "node": "replace-with-actual-node",
+      "uuid": "GPU-00000000-0000-0000-0000-000000000001",
+      "image": "registry.example/gf-worker@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ]
+}

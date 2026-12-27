@@ -1,0 +1,37 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.lock
+!requirements-*.lock
+!alpine-*.lock
+*.log
+.env
+*.pem
+*.key
+*.sig
+.venv/
+dist/
+build/
+*.zip
+
+.browser-cache/
+credentials*.json
+browser-install.log
+
+# Generated validation outputs; retain only reviewed dependency fixtures.
+evidence/*
+!evidence/python-wheel-inventory.json
+!evidence/python-wheel-inventory-musl.json
+!evidence/pip-wheel-inventory.json
+!evidence/supply-chain/
+evidence/supply-chain/*
+!evidence/supply-chain/alpine-index-lock-evidence.json
+*-results*.json
+test-results*.txt
+source-checksums.json
+
+# Small text-only wheel lock from the single-card validation (not binaries).
+!docs/evidence/a100-torch-cu126.lock

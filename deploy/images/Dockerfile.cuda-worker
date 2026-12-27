@@ -1,0 +1,30 @@
+# Generated from a reviewed local context; BuildKit needed for read-only bind mount.
+# The base is supplied by digest. No dependency download inside RUN.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE} AS build
+USER 0
+ENV PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1
+COPY requirements-build-pip.lock requirements-gpu-worker.lock /locks/
+RUN --network=none --mount=type=bind,source=wheelhouse,target=/wheelhouse,readonly \
+    python3 -m venv /opt/gf-python && \
+    /opt/gf-python/bin/python -m pip install --no-index --find-links=/wheelhouse --only-binary=:all: --no-deps --require-hashes -r /locks/requirements-build-pip.lock && \
+    /opt/gf-python/bin/python -m pip install --no-index --find-links=/wheelhouse --only-binary=:all: --no-deps --require-hashes -r /locks/requirements-gpu-worker.lock && \
+    /opt/gf-python/bin/python -m pip check
+FROM ${BASE_IMAGE}
+USER 0
+WORKDIR /app
+COPY --from=build /opt/gf-python /opt/gf-python
+COPY app/ /app/
+COPY expected-runtime.json /app/expected-runtime.json
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GPU_FABRIC_PG_ONLY=1 \
+    PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 \
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HOME=/tmp XDG_CACHE_HOME=/tmp
+LABEL org.opencontainers.image.title="GPU Fabric CUDA Worker candidate" \
+      org.opencontainers.image.description="Project source Apache-2.0; installed components separately licensed"
+# Local context is intentionally generated under umask 077. No credentials or
+# model data belong to the reviewed context; runtime source and libraries must
+# nevertheless be readable by the image's non-root user.
+RUN --network=none chmod -R a+rX /opt/gf-python /app
+USER 10001:10001
+RUN --network=none /opt/gf-python/bin/python /app/gpu_runtime_check.py --spec /app/expected-runtime.json
+ENTRYPOINT ["/opt/gf-python/bin/python","/app/gpu_worker_entry.py"]

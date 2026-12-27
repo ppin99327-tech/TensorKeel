@@ -1,0 +1,24 @@
+[
+  {
+    "name": "node-n0",
+    "faults": [
+      {
+        "kind": "node",
+        "value": "n0"
+      }
+    ]
+  },
+  {
+    "name": "overlapping-node-and-rack",
+    "faults": [
+      {
+        "kind": "node",
+        "value": "n0"
+      },
+      {
+        "kind": "rack",
+        "value": "r0"
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this software, cite the project and exact version."
+type: software
+title: "TensorKeel"
+authors:
+  - name: "TensorKeel contributors (formerly GPU Fabric contributors)"
+version: "1.0.0-rc2"
+license: Apache-2.0
