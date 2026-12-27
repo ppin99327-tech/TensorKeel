@@ -8,16 +8,15 @@ Protect credentials, confidential data and customer information.
 
 ## Reporting concerns
 
-A designated maintainer and private community-reporting route must be
-identified, documented and verified before public launch. No private
-community contact or enforcement team has been activated by this candidate.
-Once the route is published, send concerns privately, with only the
-necessary details. Do not post personal reports or identifying details
-in public issues or discussions. Security vulnerabilities belong in the
-private channel described in [Security policy](SECURITY.md). Community
-conduct concerns must not be submitted as vulnerabilities. GitHub platform
-violations may be reported using [GitHub abuse reporting](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam);
+For this source preview, no separate verified private community contact
+or enforcement team has been established. Report GitHub platform
+violations using [GitHub abuse reporting](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam);
 that route goes to GitHub, not necessarily to the project maintainer.
+Non-sensitive technical feedback may use the normal issue tracker.
+Do not post personal reports or identifying details in public issues or
+discussions. Security vulnerabilities belong in the private channel
+described in [Security policy](SECURITY.md); community conduct concerns
+must not be submitted as vulnerabilities.
 
 ## Moderation
 

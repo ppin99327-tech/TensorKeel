@@ -26,7 +26,7 @@ application slices and a multilingual operations dashboard.
 
 We welcome scoped, reproducible feedback on trusted application integration,
 installation, operational controls and hardware qualification. Report security
-issues privately via the Security tab after private reporting is enabled.
+issues privately via the repository's enabled Security reporting channel.
 
 ## Latest reference evidence
 
