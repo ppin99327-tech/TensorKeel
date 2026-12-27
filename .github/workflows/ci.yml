@@ -149,7 +149,7 @@ jobs:
         run: bash ci_pg_only_runtime.sh
       - name: Retain private full image audit evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pg-only-image-audit
           path: ${{ runner.temp }}/gf-release-evidence
@@ -183,7 +183,7 @@ jobs:
           PYREPORT
       - name: Retain private CPU pool image audit evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: pool-image-audit
           path: ${{ runner.temp }}/gf-release-evidence
@@ -216,7 +216,7 @@ jobs:
         run: bash ci_cuda_worker_oci.sh
       - name: Retain private CUDA-worker image audit evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: cuda-worker-image-audit
           path: ${{ runner.temp }}/gf-release-evidence
@@ -264,7 +264,7 @@ jobs:
           python3 ci_engine_image_audit.py run --engine "$ENGINE" --evidence "$evidence/result" --db "$work/db" --syft-archive "$work/syft_1.58.0_linux_amd64.tar.gz" --grype-archive "$work/grype_0.124.0_linux_amd64.tar.gz" --confirm-disposable-cpu-runner --confirm-public-base-evaluation-terms --allow-pull
       - name: Retain private engine audit evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: engine-oci-${{ matrix.engine }}
           path: ${{ runner.temp }}/gf-engine-evidence
@@ -306,7 +306,7 @@ jobs:
           python3 ci_llama_hardened.py run --output "$evidence/result" --db "$work/db" --syft-archive "$work/syft_1.58.0_linux_amd64.tar.gz" --grype-archive "$work/grype_0.124.0_linux_amd64.tar.gz" --confirm-disposable-cpu-runner --confirm-public-base-evaluation-terms
       - name: Retain private repaired llama audit evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: llama-security-repair
           path: ${{ runner.temp }}/gf-llama-evidence
@@ -348,7 +348,7 @@ jobs:
           python3 ci_distributed_hardened.py run --output "$evidence/result" --db "$work/db" --syft-archive "$work/syft_1.58.0_linux_amd64.tar.gz" --grype-archive "$work/grype_0.124.0_linux_amd64.tar.gz" --confirm-disposable-cpu-runner --confirm-public-base-evaluation-terms --confirm-disposable-hosted-cleanup
       - name: Retain private repaired llama audit evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: distributed-security-repair
           path: ${{ runner.temp }}/gf-distributed-evidence
@@ -417,7 +417,7 @@ jobs:
           bash ci_cnpg_ha.sh
       - name: Retain per-round CNPG evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: cnpg-round-${{ matrix.round }}
           path: ${{ runner.temp }}/gf-cnpg-result-round-${{ matrix.round }}.json
